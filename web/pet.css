@@ -169,3 +169,66 @@ body.bathing .bathbar button { cursor: pointer !important; }
 .letter-item { position: absolute; transform: translate(-50%, -100%) scale(var(--isc, 1)); transform-origin: 50% 100%; cursor: pointer; animation: bob 1.6s ease-in-out infinite; }
 @keyframes bob { 50% { translate: 0 -4px; } }
 .poop.loose .stink { width: 52px; }
+
+/* bed */
+.bed { position: absolute; left: 0; top: 0; display: none; pointer-events: none; transform-origin: 50% 100%; }
+.bed svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bed-front .rim { position: absolute; left: 0; right: 0; bottom: 0; }
+.bed-front .blanket { position: absolute; transform-origin: 50% 100%; }
+
+/* ---- online v5 ---- */
+.drag-handle { cursor: grab; user-select: none; -webkit-user-select: none; }
+.dragging .drag-handle { cursor: grabbing; }
+.net-prompts { position: absolute; z-index: 5; right: 16px; top: 16px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+.net-prompts .net-prompt { position: static; pointer-events: auto; }
+.net-toast { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); background: #fffdf8; border: 3px solid #2a1608; border-radius: 14px; padding: 8px 14px; font-size: 14px; font-weight: 800; color: #2a1608; box-shadow: 0 5px 0 rgba(42,22,8,.15); transition: opacity .4s, transform .4s; }
+.net-toast.out { opacity: 0; transform: translate(-50%, -10px); }
+.np-wide { width: 100%; margin-bottom: 6px; background: #c9f0d2 !important; font-size: 14px !important; }
+.np-wide[data-a=home] { background: #ffe0a8 !important; }
+.np-badge { display: inline-block; min-width: 16px; height: 16px; line-height: 16px; border-radius: 8px; background: #ff5d73; color: #fff; font-size: 10px; font-style: normal; margin-left: 3px; padding: 0 4px; vertical-align: 1px; border: 1.5px solid #2a1608; }
+.np-quiz { background: #fff3d1; border-radius: 8px; padding: 5px 8px; font-weight: 700; }
+.net-visit { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); background: #fffdf8; border: 3px solid #2a1608; border-radius: 16px; padding: 8px 10px; box-shadow: 0 6px 0 rgba(42,22,8,.15); color: #2a1608; font-size: 13px; }
+.nv-title { font-weight: 800; font-size: 14px; margin-bottom: 6px; text-align: center; }
+.nv-row { display: flex; gap: 6px; }
+.net-visit button { border: 2.5px solid #2a1608; background: #ffe9b8; border-radius: 10px; padding: 6px 10px; font: inherit; font-weight: 800; color: #2a1608; cursor: pointer; white-space: nowrap; }
+.net-visit button:disabled { opacity: .45; cursor: default; }
+.net-visit small { font-weight: 600; opacity: .7; }
+.nv-msg { font-size: 12px; text-align: center; margin-top: 5px; min-height: 1em; }
+.net-chat { position: absolute; right: 16px; bottom: 56px; width: 300px; height: 380px; display: flex; flex-direction: column; background: #fffdf8; border: 3px solid #2a1608; border-radius: 16px; box-shadow: 0 6px 0 rgba(42,22,8,.15); color: #2a1608; font-size: 14px; padding: 10px 12px; }
+.nc-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; margin-bottom: 6px; }
+.nc-head .np-x { border: 0; background: none; font: inherit; cursor: pointer; padding: 2px 6px; color: #2a1608; }
+.nc-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px 2px; user-select: text; -webkit-user-select: text; }
+.nc-day { align-self: center; font-size: 11px; opacity: .55; margin: 4px 0; }
+.nc-msg { max-width: 80%; display: flex; flex-direction: column; }
+.nc-msg span { padding: 7px 10px; border-radius: 14px; border: 2px solid #2a1608; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+.nc-msg small { font-size: 10px; opacity: .5; margin: 2px 6px 0; }
+.nc-msg.me { align-self: flex-end; align-items: flex-end; }
+.nc-msg.me span { background: #ffd6de; border-bottom-right-radius: 4px; }
+.nc-msg.them { align-self: flex-start; }
+.nc-msg.them span { background: #fff3d1; border-bottom-left-radius: 4px; }
+.nc-msg.pending { opacity: .55; }
+.nc-row { display: flex; gap: 6px; margin-top: 6px; }
+.nc-in { flex: 1; min-width: 0; border: 2.5px solid #2a1608; border-radius: 10px; padding: 7px 9px; font: inherit; color: #2a1608; background: #fff; }
+.net-chat button[data-c=send] { border: 2.5px solid #2a1608; border-radius: 10px; padding: 6px 10px; font: inherit; font-weight: 800; color: #2a1608; cursor: pointer; }
+.nc-note { font-size: 10px; opacity: .5; text-align: center; margin-top: 4px; }
+.mb-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; }
+.mb-row { display: grid !important; grid-template-columns: 1fr auto; gap: 2px 8px; text-align: left; background: #fff !important; font-weight: 600 !important; }
+.mb-row.new { background: #fff3d1 !important; }
+.mb-row i { font-style: normal; background: #ff5d73; color: #fff; border-radius: 6px; padding: 0 5px; font-size: 10px; }
+.mb-row small { font-size: 11px; opacity: .6; }
+.mb-row em { grid-column: 1 / 3; font-style: normal; font-size: 12px; opacity: .75; }
+.kelp-role { text-align: center; font-size: 12px; font-weight: 800; margin: 6px 0 2px; padding: 5px 8px; border-radius: 8px; }
+.kelp-role.atk { background: #d4f1df; }
+.kelp-role.def { background: #ffe3e8; }
+.rps-btns.kelp button { width: 62px; font-size: 26px; }
+.rps-hand { display: inline-flex; flex-direction: column; align-items: center; }
+.rps-hand small { font-size: 11px; font-weight: 700; opacity: .7; }
+.guest.hit { pointer-events: auto; cursor: pointer; }
+.guest img { position: absolute; max-width: none; }
+
+/* poopy paw prints */
+.pawprint { position: absolute; left: 0; top: 0; pointer-events: none; opacity: .85; transition: opacity 1.4s; animation: paw-in .25s ease-out; }
+.pawprint svg { display: block; width: 100%; height: auto; fill: #8a5a2b; stroke: #2a1608; stroke-width: 1; }
+.pawprint.fade { opacity: 0; }
+@keyframes paw-in { from { opacity: 0; } to { opacity: .85; } }
+.item .potty-icon { animation: pottyIn .3s ease-out; }

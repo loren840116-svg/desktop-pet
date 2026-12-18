@@ -1,5 +1,5 @@
 {
- "version": 4,
+ "version": 5,
  "minShell": 1,
  "files": [
   {
@@ -1629,18 +1629,18 @@
   },
   {
    "path": "online.js",
-   "size": 32086,
-   "sha256": "535dce89ed330d9eb94fb872dcd38e052963591f0f43b4f3b16ec02bbd47b03e"
+   "size": 56921,
+   "sha256": "e4e7385b4787eeee3523cebacefd372dcd8d2b03452fb89437e0acbd016d5d96"
   },
   {
    "path": "pet.css",
-   "size": 15984,
-   "sha256": "0d89ab33e3a71affe3453dd6aff85af0b655984b95f278abd3ac9f60a64a0d56"
+   "size": 21646,
+   "sha256": "b007f8b381ae12e117043746fb60defaaa7aac57471756fd5c9e54fa60d62683"
   },
   {
    "path": "pet.js",
-   "size": 61934,
-   "sha256": "842dd2bb13362826b8bcce14ca820b4d4c6aefe79f76d21e126fec6bd781fbd3"
+   "size": 72138,
+   "sha256": "963b945cad37bfffabcc1a2b23c658ab098e93d3caeaac548ee77407f59ba064"
   },
   {
    "path": "vendor/supabase-LICENSE.txt",

@@ -96,6 +96,7 @@ S0.hat = (S0.hatUntil || 0) > Date.now();   // the poop hat: only for whoever lo
 // repair bad numbers in old saves (NaN is saved as null)
 for (const [k, v] of [['mood', 80], ['full', 60], ['dirt', 10]]) if (!Number.isFinite(S0[k])) S0[k] = v;
 const S = S0;
+const START_AWAY = !!S0.away;
 let saveT = 0;
 const save = () => { S.clock = P.clock; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
@@ -104,8 +105,12 @@ const stage = $('div', null, document.body); stage.id = 'stage';
 let W = innerWidth, GROUND = innerHeight - (MODE === 'web' ? 26 : 4);
 addEventListener('resize', () => { W = innerWidth; GROUND = innerHeight - (MODE === 'web' ? 26 : 4); });
 
+const bedBack = $('div', 'bed bed-back', stage);     // behind the dog
 const petEl = $('div', 'pet hit', stage);
 const bodyEl = $('div', 'body', petEl);
+const bedFront = $('div', 'bed bed-front', stage);   // rim + blanket in front of the dog
+const blanketEl = $('div', 'blanket', bedFront);
+const rimEl = $('div', 'rim', bedFront);
 $('div', 'shadow', petEl);
 const legBack = $('img', 'leg back', bodyEl);
 const img = $('img', 'sprite', bodyEl);
@@ -140,7 +145,7 @@ for (const wk of Object.values(WALKS)) for (const dir of ['right', 'left']) {
 }   // preload all frames once
 
 /* ---------- runtime pet ---------- */
-const P = { vx: 0, settle: 0, walk: { bell: { phase: 0, total: 0 }, white: { phase: 4, total: 0 } }, run: { bell: { phase: 0, total: 0 }, white: { phase: 5, total: 0 } }, x: W * 0.5, y: 0, vy: 0, facing: 1, mode: 'idle', t: 0, dur: 2, lastTouch: S.clock || 0, clock: S.clock || 0,
+const P = { vx: 0, settle: 0, walk: { bell: { phase: 0, total: 0 }, white: { phase: 4, total: 0 } }, run: { bell: { phase: 0, total: 0 }, white: { phase: 5, total: 0 } }, x: W * 0.5, y: 0, vy: 0, facing: 1, mode: START_AWAY ? 'away' : 'idle', t: 0, dur: 2, lastTouch: S.clock || 0, clock: S.clock || 0,
   rub: 0, rubT: 0, zone: '', phase: 0, swing: 0, goal: null, carry: false, nextChat: (S.clock || 0) + 6, stepped: new Set() };
 for (const k of ['phase', 'total']) Object.defineProperty(P, 'w' + k, { get: () => P.walk[S.dog][k], set: v => { P.walk[S.dog][k] = v; } });
 const setMode = (m, dur) => { if (P.potty && m !== P.mode) { P.potty.cancel(); P.potty = null; P.pottyFrame = null; } if (m !== 'go') { P.vx = 0; P.settle = 0; } P.mode = m; P.t = 0; P.dur = dur || 0; };
@@ -151,6 +156,69 @@ function beginPotty(action) {
 }
 const touched = () => { P.lastTouch = P.clock; };
 // walk somewhere, then do something
+/* ---------- bed: walk over, hop in, sink under the blanket; wake up groggy, zone out, hop out ---------- */
+const BED_COL = { white: ['#ffd9e4', '#ff9fb9', '#fff3f6'], bell: ['#d6eaff', '#8fb9ec', '#f1f8ff'] };
+const BED_MODES = ['hopin', 'settle', 'sleep', 'drowsy', 'hopout'];
+const BED_SINK = 0.2;   // how far (× height) the dog sinks into the bed
+let bed = null, bedDog = '';
+function bedArt(d) {
+  const [c1, c2, c3] = BED_COL[d] || BED_COL.white;
+  bedBack.innerHTML = `<svg viewBox="0 0 130 64" preserveAspectRatio="none"><path d="M6 62C4 26 22 8 65 8s61 18 59 54z" fill="${c2}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><ellipse cx="65" cy="52" rx="50" ry="13" fill="${c3}" stroke="${INK}" stroke-width="2.4"/></svg>`;
+  rimEl.innerHTML = `<svg viewBox="0 0 130 40" preserveAspectRatio="none"><path d="M3 12q0-9 11-9h102q11 0 11 9l-3 19q-1 7-9 7H15q-8 0-9-7z" fill="${c1}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M14 11h102" stroke="${INK}" stroke-width="1.6" stroke-dasharray="4 4" fill="none" opacity=".45"/></svg>`;
+  blanketEl.innerHTML = `<svg viewBox="0 0 110 40" preserveAspectRatio="none"><path d="M6 38L4 9q0-7 9-7h84q9 0 9 7l-2 29z" fill="${c3}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M24 4v33M55 3v34M86 4v33M5 20h100" stroke="${c2}" stroke-width="2.2" fill="none"/><path d="M39 14c-2-2-5-.6-4.4 1.8.5 2 3.4 3.7 4.4 4.4 1-.7 3.9-2.4 4.4-4.4.6-2.4-2.4-3.8-4.4-1.8z" fill="${c2}" stroke="${INK}" stroke-width="1.2"/><path d="M71 26c-2-2-5-.6-4.4 1.8.5 2 3.4 3.7 4.4 4.4 1-.7 3.9-2.4 4.4-4.4.6-2.4-2.4-3.8-4.4-1.8z" fill="${c2}" stroke="${INK}" stroke-width="1.2"/></svg>`;
+  bedDog = d;
+}
+function goToBed(dur) {
+  const dir = P.x < W / 2 ? 1 : -1;
+  bed = { x: clamp(P.x + dir * H * 1.1, H, W - H), show: 0, sink: 0, blanket: 0, fade: false, dur: dur || rand(25, 45), from: 0 };
+  if (bedDog !== S.dog) bedArt(S.dog);
+  say(pick(['想睡覺了…', '呼啊～睏睏', '去床上躺一下']), 1.8);
+  go(bed.x, 0.75, () => { bed.from = P.x; setMode('hopin', 0.55); });
+}
+function wakeUp() {   // groggy wake-up when there is a bed, plain wake otherwise
+  if (bed && P.mode === 'sleep') { setMode('drowsy', 2.3); return; }
+  setMode('wake', 1.0); say('嗯…？', 1.5);
+}
+function stepBed(dt) {
+  if (!bed) return;
+  if (!bed.fade) bed.show = Math.min(1, bed.show + dt / 0.3);
+  const inBed = BED_MODES.includes(P.mode) || (P.mode === 'go' && !bed.fade && bed.sink === 0);
+  if (!inBed && !bed.fade) { bed.fade = true; bed.sink = 0; bed.blanket = 0; }      // interrupted (picked up, food…)
+  if (bed.fade) { bed.show -= dt / 0.35; if (bed.show <= 0) { bed = null; } return; }
+  const t = P.t, ease = (k) => k * k * (3 - 2 * k), seg = (a, b) => ease(clamp((t - a) / (b - a), 0, 1));
+  switch (P.mode) {
+    case 'hopin': {
+      const k = clamp(t / P.dur, 0, 1);
+      P.x = bed.from + (bed.x - bed.from) * k; P.y = Math.sin(Math.PI * k) * H * 0.42;
+      if (k > 0.75) bed.sink = (k - 0.75) * 0.6;
+      if (t >= P.dur) { P.y = 0; setMode('settle', 1.3); }
+      break;
+    }
+    case 'settle':   // turns around once like dogs do, then sinks down and the blanket comes up
+      bed.sink = 0.15 + 0.85 * seg(0.55, 1.15); bed.blanket = seg(0.8, 1.3);
+      if (t >= P.dur) { setMode('sleep', bed.dur); }
+      break;
+    case 'sleep': bed.sink = 1; bed.blanket = 1; break;
+    case 'drowsy':   // eyes flutter, blanket slips, zones out for a second, then blinks awake
+      bed.blanket = 1 - 0.55 * seg(0.1, 0.6); bed.sink = 1 - 0.28 * seg(0.15, 0.6) - 0.37 * seg(1.7, 2.3);
+      if (P.t > 0.6 && !P.zoned) { P.zoned = true; say('……', 1.1); }
+      if (t >= P.dur) { P.zoned = false; bed.from = P.x; bed.to = clamp(P.x + (P.x < W / 2 ? 1 : -1) * H * 1.0, 40, W - 40); setMode('hopout', 0.5); }
+      break;
+    case 'hopout': {
+      const k = clamp(t / P.dur, 0, 1);
+      bed.sink = 0.35 * (1 - Math.min(1, k * 3)); bed.blanket = 0.45 * (1 - k);
+      P.x = bed.from + (bed.to - bed.from) * k; P.y = Math.sin(Math.PI * k) * H * 0.38;
+      if (t >= P.dur) { P.y = 0; bed.fade = true; setMode('yawn', 1.1); }
+      break;
+    }
+  }
+}
+// eyes: closed while asleep, half-open (droopy) while groggy
+function lidState() {
+  if (P.mode === 'sleep' || (P.mode === 'settle' && P.t > 0.9)) return 'closed';
+  if (P.mode === 'drowsy') { const t = P.t; if (t < 0.25 || (t > 0.4 && t < 0.5) || (t > 1.75 && t < 1.85)) return 'closed'; return t < 1.9 ? 'half' : null; }
+  return null;
+}
 function go(x, speedMul, then) { P.goal = { x: clamp(x, 40, W - 40), mul: speedMul || 1, then }; setMode('go'); }
 
 let foods = [];
@@ -174,7 +242,7 @@ function say(text, secs, prio) {
 }
 
 function chatter() {
-  if (P.clock < P.nextChat || ['sleep', 'held', 'fall', 'bath', 'shake', 'climb'].includes(P.mode)) return;
+  if (P.clock < P.nextChat || ['sleep', 'held', 'fall', 'bath', 'shake', 'climb', 'leave', 'away', 'arrive', ...BED_MODES].includes(P.mode)) return;
   P.nextChat = P.clock + rand(...T.chatEvery);
   if (S.mood < 35) return say(pick(LINES.sad));
   if (S.full < 25) return say(pick(LINES.hungry));
@@ -235,6 +303,7 @@ function clean(list, id, el) {
   save(); emit();
 }
 function cleanAll() {
+  clearPrints();
   for (const p of [...S.poops]) { const e = itemEls.get('p' + p.id); if (e) clean('poops', p.id, e); }
   for (const p of [...S.puddles]) { const e = itemEls.get('w' + p.id); if (e) clean('puddles', p.id, e); }
 }
@@ -293,7 +362,7 @@ function mouthPos() {
 /* ---------- bath ---------- */
 const STAGES = { scrub: '用海綿刷刷 🧽', rinse: '點一下放水，淋到狗狗就好 🚿', dry: '用毛巾擦乾 🧺' };
 function startBath() {
-  if (B) return;
+  if (B || ['leave', 'away', 'arrive'].includes(P.mode)) return;
   for (const f of foods) f.el.remove(); foods = [];
   if (ball) { ball.el.style.display = 'none'; } P.carry = false;
   const tubX = clamp(P.x, 90 * SC, W - 90 * SC);
@@ -411,7 +480,8 @@ petEl.addEventListener('pointerup', e => {
 });
 function clickPet() {
   if (B) { if (P.mode === 'flee') say('才不要！', 1.4); return; }
-  if (P.mode === 'sleep') { setMode('wake', 1.0); say('嗯…？', 1.5); return; }
+  if (P.mode === 'sleep') { wakeUp(); return; }
+  if (['hopin', 'settle', 'drowsy', 'hopout'].includes(P.mode)) return;
   if (S.mood < 35) { setMode('sulk', 2.2); say(pick(LINES.sad), 1.8); return; }
   S.mood = clamp(S.mood + 3, 0, 100);
   setMode('happy', 1.2); hearts(3);
@@ -496,7 +566,7 @@ function updateCapture(e) {
 function pickIdle() {
   if (B) return setMode('flee', 99);                  // ran off mid-bath: wait to be carried back
   const sad = S.mood < 35, ignored = P.clock - P.lastTouch;
-  if (ignored > T.sleepAfter && Math.random() < 0.35) return setMode('sleep', rand(25, 45));
+  if (ignored > T.sleepAfter && Math.random() < 0.35) return window.PET_BED ? goToBed() : setMode('sleep', rand(25, 45));   // bed: demo only until approved
   if (ignored > T.lonelyAfter && mouse.x >= 0 && Math.random() < 0.4)
     return go(mouse.x - 30, 1.2, () => { setMode('nuzzle', 2.6); say(pick(['陪我玩嘛～', '理我一下嘛']), 2.2); });
   const opts = [['walk', 38], ['idle', 18], ['butt', 6], ['yawn', 6], ['sneeze', 4], ['spin', sad ? 0 : 6], ['scratch', S.dirt > 50 ? 14 : 6], ['sniff', 8], ['peek', 3]];
@@ -519,7 +589,7 @@ function digest(dt) {
   S.dirt = clamp(S.dirt + T.dirtPerSec * dt, 0, 100);
   const sc = MODE === 'web' ? 1 : 0.15;
   S.mood = clamp(S.mood - (S.poops.length * 0.25 + S.puddles.length * 0.12 + (S.full < 25 ? 0.3 : 0) + (S.dirt > 70 ? 0.15 : 0)) * dt * sc, 0, 100);
-  if (B || ['held', 'fall', 'eat', 'poop', 'pee', 'go', 'chase', 'gotball'].includes(P.mode)) return;
+  if (B || ['held', 'fall', 'eat', 'poop', 'pee', 'go', 'chase', 'gotball', 'leave', 'away', 'arrive', ...BED_MODES].includes(P.mode)) return;
   const due = S.gut.findIndex(g => g.at <= P.clock);
   if (due >= 0) {
     const g = S.gut.splice(due, 1)[0];
@@ -537,8 +607,28 @@ const FREE = ['idle', 'happy', 'butt', 'sulk', 'wake', 'yawn', 'sneeze', 'spin',
 function stepIn() {
   for (const p of [...S.poops, ...S.puddles]) if (Math.abs(p.x - P.x) < 12 && !P.stepped.has(p.id)) {
     P.stepped.add(p.id); S.dirt = clamp(S.dirt + 15, 0, 100); say(pick(['噁！踩到了…', '腳腳髒掉了…']), 1.8);
+    if (S.poops.includes(p)) { P.prints = 4 + Math.floor(Math.random() * 3); P.printAt = P.x; }   // poopy paws: 4–6 prints from here on
   }
 }
+/* ---------- poopy footprints ---------- */
+const prints = [];
+const PAW = `<svg viewBox="0 0 20 16"><ellipse cx="10" cy="10.5" rx="5" ry="4.2"/><circle cx="3.6" cy="5.4" r="2"/><circle cx="7.6" cy="2.6" r="2"/><circle cx="12.4" cy="2.6" r="2"/><circle cx="16.4" cy="5.4" r="2"/></svg>`;
+function trackPrints() {
+  if (!P.prints || P.y > 2) { if (!P.prints) P.printAt = null; return; }
+  if (P.printAt == null) P.printAt = P.x;
+  const stride = GW.W * 0.34;
+  if (Math.abs(P.x - P.printAt) < stride) return;
+  P.printAt = P.x; P.prints--;
+  const e = $('div', 'pawprint', stage); e.innerHTML = PAW;
+  const lr = (P.printFlip = !P.printFlip) ? 1 : -1;
+  e.style.left = P.x + 'px'; e.style.top = (GROUND - 6 * SC - 2 - lr * 1.5) + 'px';
+  e.style.width = (13 * SC + 4) + 'px';
+  e.style.transform = `translate(-50%, -50%) rotate(${(P.facing > 0 ? 90 : -90) + lr * 8}deg)`;
+  stage.insertBefore(e, stage.firstChild);
+  prints.push(e);
+  setTimeout(() => { e.classList.add('fade'); setTimeout(() => { e.remove(); prints.splice(prints.indexOf(e), 1); }, 1500); }, 25000);
+}
+function clearPrints() { for (const e of prints.splice(0)) e.remove(); P.prints = 0; }
 // A dog with a drawn walk cycle walks with momentum: ease in, ease into the stop,
 // and on a reversal slow down, stand, then turn. Returns true once it has arrived (or a screen edge stops it).
 function walkStep(tx, mul, dt) {
@@ -594,12 +684,42 @@ function pickUp() {
   P.vx = 0; P.carry = true; ball.thrown = false; ball.vx = ball.vy = 0;
   setMode('gotball', 2.2); say(pick(['撿到了！', '球球！', '再丟一次！']), 1.8); hearts(2); touched();
 }
-const running = () => P.mode === 'chase' && P.vx !== 0;
+const running = () => (P.mode === 'chase' || P.mode === 'leave' || P.mode === 'arrive') && P.vx !== 0;
+
+/* ---------- away: your dog runs off to play on the partner's desktop, and runs back home ---------- */
+function leaveHome() {
+  if (B || P.mode === 'away' || P.mode === 'leave') return false;
+  if (P.carry) dropBall();
+  P.leaveDir = P.x < W / 2 ? -1 : 1; S.away = true; save();
+  setMode('leave'); say('出門玩囉！', 1.4);
+  return true;
+}
+function comeHome() {
+  if (!S.away && P.mode !== 'away' && P.mode !== 'leave') return;
+  S.away = false; save();
+  const dir = P.leaveDir || -1;
+  P.x = dir < 0 ? -GW.W : W + GW.W; P.y = 0; P.vx = 0; P.arriveTo = dir < 0 ? W * 0.25 : W * 0.75;
+  setMode('arrive');
+}
+function awayStep(dt) {
+  const Wd = GW.W, A = Wd * 4, V = Wd * 2;   // runs a bit faster than when chasing a ball
+  if (P.mode === 'leave') {
+    P.vx += clamp(P.leaveDir * V - P.vx, -A * dt, A * dt);
+    const dx = P.vx * dt; P.x += dx; if (dx) { P.facing = Math.sign(dx); runAdvance(dx); }
+    if (P.x < -Wd || P.x > W + Wd) { P.vx = 0; setMode('away'); }
+  } else if (P.mode === 'arrive') {
+    const d = P.arriveTo - P.x, target = Math.sign(d) * Math.min(V, Math.sqrt(2 * A * Math.abs(d)));
+    P.vx += clamp(target - P.vx, -A * dt, A * dt);
+    const dx = P.vx * dt; P.x += dx; if (dx) { P.facing = Math.sign(dx); runAdvance(dx); }
+    if (Math.abs(d) < 3 || (Math.abs(P.vx) < 5 && Math.abs(d) < Wd * 0.2)) { P.vx = 0; setMode('happy', 1.4); hearts(3); say('我回來了！', 2, 1); }
+  }
+}
 
 function step(dt) {
   P.clock += dt; P.t += dt;
   for (const f of foods) if (!f.landed) { f.vy += 1800 * dt; f.y += f.vy * dt; if (f.y >= GROUND) { f.y = GROUND; f.landed = true; } }
   stepBall(dt);
+  stepBed(dt);
   if (P.mode !== 'held' && P.mode !== 'fall') digest(dt);
   chatter();
   if (P.sayUntil && P.clock > P.sayUntil) { sayEl.classList.remove('show'); P.sayUntil = 0; }
@@ -616,6 +736,8 @@ function step(dt) {
   if (P.rubT > 0) { P.rubT -= dt; if (P.rubT <= 0) P.rub = 0; }
 
   const speed = S.mood < 35 ? 32 : 55;
+  if (P.mode === 'leave' || P.mode === 'arrive') awayStep(dt);
+  trackPrints();
   switch (P.mode) {
     case 'idle': case 'happy': case 'butt': case 'sulk': case 'wake': case 'yawn': case 'spin': case 'scratch': case 'sniff': case 'nuzzle':
       if (P.mode === 'nuzzle' && Math.random() < dt * 2) hearts(1);
@@ -675,8 +797,8 @@ function step(dt) {
       break;
     }
     case 'sleep':
-      if (Math.random() < dt * 0.9) fx('z', P.x + 22, GROUND - H * 0.9);
-      if (P.t > P.dur) setMode('wake', 1.0);
+      if (Math.random() < dt * 0.9) fx('z', P.x + 22 * SC + 8, GROUND - H * (bed ? 0.62 : 0.9));
+      if (P.t > P.dur) wakeUp();
       break;
     case 'rub': case 'chin': case 'belly':
       if (P.rubT <= 0 && P.t > (P.mode === 'belly' ? 1.2 : 0.2)) setMode('happy', 0.6);
@@ -728,7 +850,7 @@ function step(dt) {
       break;
     }
   }
-  if (P.mode !== 'peek' && P.mode !== 'go') P.x = clamp(P.x, 30, W - 30);
+  if (!['peek', 'go', 'leave', 'away', 'arrive'].includes(P.mode)) P.x = clamp(P.x, 30, W - 30);
   if (S.hat && (S.hatUntil || 0) < Date.now()) { S.hat = false; S.hatUntil = 0; save(); say('大便帽終於拿掉了～', 2); }
   saveT += dt; if (saveT > 5) { saveT = 0; save(); }
 }
@@ -739,6 +861,7 @@ function viewFor() {
   switch (P.mode) {
     case 'go': case 'chase': case 'pee': case 'flee': case 'climb': case 'sniff': case 'scratch': case 'nuzzle': return P.facing < 0 ? 'left' : 'right';
     case 'spin': return Math.floor(P.t * 7) % 4 < 2 ? 'left' : 'right';
+    case 'settle': return P.t < 0.55 ? ['right', 'back', 'left', 'front'][Math.min(3, Math.floor(P.t / 0.14))] : 'front';
     case 'butt': case 'poop': case 'sulk': return 'back';
     default: return 'front';
   }
@@ -792,6 +915,21 @@ function render() {
   }
   petEl.style.width = w + 'px'; petEl.style.height = H + 'px';
   petEl.style.transform = `translate(${P.x - w / 2}px, ${GROUND - H - P.y}px)`;
+  petEl.style.display = P.mode === 'away' ? 'none' : '';
+  // bed
+  bedBack.style.display = bedFront.style.display = bed ? 'block' : 'none';
+  if (bed) {
+    const bw = H * 1.3, sc = 0.6 + 0.4 * clamp(bed.show, 0, 1), op = clamp(bed.show, 0, 1);
+    bedBack.style.width = bw + 'px'; bedBack.style.height = H * 0.62 + 'px';
+    bedBack.style.transform = `translate(${bed.x - bw / 2}px, ${GROUND - H * 0.62}px) scale(${sc})`; bedBack.style.opacity = op;
+    bedFront.style.width = bw + 'px'; bedFront.style.height = H * 0.6 + 'px';
+    bedFront.style.transform = `translate(${bed.x - bw / 2}px, ${GROUND - H * 0.6}px) scale(${sc})`; bedFront.style.opacity = op;
+    rimEl.style.height = H * 0.3 + 'px';
+    blanketEl.style.width = bw * 0.84 + 'px'; blanketEl.style.left = bw * 0.08 + 'px'; blanketEl.style.height = H * 0.17 + 'px'; blanketEl.style.bottom = H * 0.22 + 'px';
+    const inside = BED_MODES.includes(P.mode);
+    if (inside !== (bedFront.previousSibling === petEl)) { if (inside) petEl.after(bedFront); else stage.insertBefore(bedFront, bedBack); }   // walk past in front, sleep inside
+    blanketEl.style.transform = `scaleY(${clamp(bed.blanket, 0, 1)})`;
+  }
 
   // body motion
   const t = P.clock; let tx = 0, ty = 0, rot = 0, sx = 1, sy = 1, flip = false;
@@ -809,7 +947,9 @@ function render() {
     case 'fall': sy = 1.06; sx = 0.95; break;
     case 'land': { const k = 1 - P.t / P.dur; sy = 1 - 0.18 * k; sx = 1 + 0.15 * k; break; }
     case 'dizzy': rot = Math.sin(P.t * 12) * 8 * (1 - P.t / P.dur); sy = 0.96; break;
-    case 'sleep': sy = 0.9 + Math.sin(t * 1.4) * 0.02; sx = 1.04; break;
+    case 'sleep': if (bed) { sy = 1 + Math.sin(t * 1.4) * 0.015; break; } sy = 0.9 + Math.sin(t * 1.4) * 0.02; sx = 1.04; break;
+    case 'drowsy': rot = P.t > 0.6 && P.t < 1.7 ? Math.sin((P.t - 0.6) * 4) * 4 : 0; ty = P.t > 0.6 && P.t < 1.7 ? Math.sin((P.t - 0.6) * 8) * 0.8 : 0; break;
+    case 'hopin': case 'hopout': sy = 1 + Math.sin(P.t / P.dur * Math.PI) * 0.05; break;
     case 'wake': sy = 1 + Math.sin(P.t * 10) * 0.04; break;
     case 'butt': rot = Math.sin(P.t * 10) * 6; break;
     case 'sulk': rot = Math.sin(P.t * 4) * 2; sy = 0.96; break;
@@ -836,19 +976,24 @@ function render() {
       
       break; }
   }
+  const sinkPx = bed && !bed.fade ? bed.sink * H * BED_SINK : 0;
+  ty += sinkPx;
+  bodyEl.style.clipPath = sinkPx > 0 ? `inset(-40% -40% ${sinkPx / Math.max(0.5, sy)}px -40%)` : '';   // the part below the bed floor isn't drawn
   bodyEl.style.width = w + 'px'; bodyEl.style.height = H + 'px';
   bodyEl.style.transform = (flip ? `translate(${-P.facing * H * 0.42}px, ${-w * 0.38}px) rotate(${P.facing * (82 + rot)}deg) scale(1, ${sy})` : `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${sx}, ${sy})`);
 
   // closed eyes: sleeping, chin scratches, yawns
-  const closed = ['sleep', 'chin', 'yawn', 'shake'].includes(P.mode) || (P.mode === 'sneeze' && P.t > 0.4);
-  const lidKey = closed && dog.eyes[view] ? key : '';
+  const ls = lidState();
+  const closed = ls === 'closed' || (!ls && (['sleep', 'chin', 'yawn', 'shake'].includes(P.mode) || (P.mode === 'sneeze' && P.t > 0.4)));
+  const lidKey = (closed || ls === 'half') && dog.eyes[view] ? key + (closed ? '' : ':half') : '';
   if (lidKey !== lastLids) {
     lastLids = lidKey; lids.innerHTML = '';
     if (lidKey) {
       lids.setAttribute('viewBox', `0 0 ${w} ${H}`);
       for (const [ex, ey] of dog.eyes[view]) {
         const x = ex * K, y = ey * K;
-        lids.innerHTML += `<circle cx="${x}" cy="${y}" r="4" fill="${dog.face}"/><path d="M${x - 4} ${y - 1}q4 4 8 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+        if (closed) lids.innerHTML += `<circle cx="${x}" cy="${y}" r="4" fill="${dog.face}"/><path d="M${x - 4} ${y - 1}q4 4 8 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+        else lids.innerHTML += `<path d="M${x - 4.6} ${y + 0.6}a4.6 4.6 0 0 1 9.2 0z" fill="${dog.face}"/><path d="M${x - 4.4} ${y + 0.6}h8.8" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;   // droopy, half-open
       }
     }
   }
@@ -936,7 +1081,7 @@ if (bridge && bridge.onUpdateReady) bridge.onUpdateReady(() => {
 const listeners = [];
 function emit() { for (const l of listeners) l(S, P); }
 setInterval(emit, 400);
-window.__pet = { beginPotty, POTTY,
+window.__pet = { get prints() { return prints; }, leaveHome, comeHome, startPotty, renderItems, save, goToBed, wakeUp, get bed() { return bed; }, beginPotty, POTTY,
   S, P, T, DOGS, GW, RUN, WALKS, go, step, render, actions, feed, cleanAll, clickPet, throwBall, startBath, endBath, setMode, say,
   get B() { return B; }, get ball() { return ball; },
   setHat(v, untilMs) { S.hat = !!v; S.hatUntil = v ? (untilMs || Date.now() + 3600e3) : 0; save(); },   // the loser of an online game
