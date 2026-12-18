@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "minShell": 1,
  "files": [
   {
@@ -664,8 +664,8 @@
   },
   {
    "path": "pet.js",
-   "size": 58438,
-   "sha256": "409ef7217cfbebeabc54f482df3b0ee6ea11b38c4ebe4d35233bf17701089673"
+   "size": 59073,
+   "sha256": "03f131e6b247ebf86ed6cb1284fea8a2e5e46bb33eada9bc405ae633a44844ec"
   },
   {
    "path": "vendor/supabase-LICENSE.txt",

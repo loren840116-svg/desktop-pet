@@ -36,7 +36,7 @@ const DOGS = {
 const T = MODE === 'web'
   ? { digestPoop: [50, 75], digestPee: [35, 55], peeChance: 0.35, randomPee: [150, 240], hungerPerSec: 0.3, dirtPerSec: 0.12,
       sleepAfter: 35, lonelyAfter: 22, chatEvery: [14, 24] }
-  : { digestPoop: [60, 3600], digestPee: [60, 3600], peeChance: 0.3, randomPee: [60, 3600],   // random 1–60 min hungerPerSec: 0.01, dirtPerSec: 0.0035,
+  : { digestPoop: [60, 3600], digestPee: [60, 3600], peeChance: 0.3, randomPee: [60, 3600], hungerPerSec: 0.01, dirtPerSec: 0.0035,   // poop/pee: random 1–60 min
       sleepAfter: 120, lonelyAfter: 300, chatEvery: [80, 160] };
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -74,7 +74,8 @@ const S0 = Object.assign({ dog: 'white', mood: 80, full: 60, dirt: 10, follow: f
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
 if (!DOGS[S0.dog]) S0.dog = 'white';
 S0.hat = (S0.hatUntil || 0) > Date.now();   // the poop hat: only for whoever loses an online game, for an hour
-if (typeof S0.dirt !== 'number') S0.dirt = 10;
+// repair bad numbers in old saves (NaN is saved as null)
+for (const [k, v] of [['mood', 80], ['full', 60], ['dirt', 10]]) if (!Number.isFinite(S0[k])) S0[k] = v;
 const S = S0;
 let saveT = 0;
 const save = () => { S.clock = P.clock; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -416,7 +417,12 @@ document.addEventListener('pointerdown', e => {
 /* context menu */
 const extraActions = [];   // other modules (online.js) add menu items here
 let menuEl = null;
-function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } }
+function closeMenu() {
+  if (!menuEl) return;
+  menuEl.remove(); menuEl = null;
+  // the menu held the whole screen so a click anywhere closes it; give the clicks back to the desktop
+  if (bridge && !captureLock && !mouse.down && captured) { captured = false; bridge.setCapture(false); }
+}
 function actions() {
   const other = S.dog === 'white' ? 'bell' : 'white';
   const a = [
@@ -435,6 +441,7 @@ function actions() {
 petEl.addEventListener('contextmenu', e => {
   e.preventDefault(); closeMenu();
   menuEl = $('div', 'menu hit', stage);
+  if (bridge && !captureLock && !captured) { captured = true; bridge.setCapture(true); }   // so a click on empty space reaches us and closes the menu
   for (const it of actions()) {
     if (!it) { $('hr', null, menuEl); continue; }
     const b = $('button', null, menuEl); b.textContent = it[0];
@@ -445,6 +452,8 @@ petEl.addEventListener('contextmenu', e => {
   menuEl.style.top = clamp(e.clientY - r.height, 4, innerHeight - r.height - 4) + 'px';
 });
 document.addEventListener('pointerdown', e => { if (menuEl && !menuEl.contains(e.target)) closeMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+window.addEventListener('blur', closeMenu);
 
 /* desktop: clicks pass through everything except the pet / items / menu (and the whole screen during a bath) */
 let captured = null, captureLock = false;
@@ -452,7 +461,7 @@ function captureAll(on) { captureLock = on; if (bridge) { captured = on; bridge.
 function updateCapture(e) {
   if (!bridge || captureLock) return;
   const el = document.elementFromPoint(e.clientX, e.clientY);
-  const want = mouse.down || (ball && ball.held) || !!(el && el.closest('.hit'));
+  const want = mouse.down || (ball && ball.held) || !!menuEl || !!(el && el.closest('.hit'));
   if (want !== captured) { captured = want; bridge.setCapture(want); }
 }
 
