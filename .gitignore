@@ -3,3 +3,5 @@ app/out/
 app/web/
 dist/
 .DS_Store
+node_modules
+app/node_modules

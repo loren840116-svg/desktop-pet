@@ -6,16 +6,25 @@ const MODE = bridge ? 'desktop' : 'web';
 document.body.classList.add(MODE);
 
 const INK = '#2a1608';
-const H = 100;                       // on-screen pet height (px)
+const SIZES = { s: ['小', 56], m: ['中', 72], l: ['大', 100] };
+const NS = new URLSearchParams(location.search).get('ns');
+const KEY = 'desktop-pet-v1' + (NS ? ':' + NS : '');
+const SIZE = (() => { try { return (JSON.parse(localStorage.getItem(KEY)) || {}).size; } catch (e) { return null; } })();
+const H = (SIZES[SIZE] || SIZES.m)[1];   // on-screen pet height (px), from the saved size setting
+const SC = H / 100;                      // scale for things drawn around the dog (tub, poop, ball…)
+document.documentElement.style.setProperty('--sc', SC);
+document.documentElement.style.setProperty('--isc', 0.55 + 0.45 * SC);
 const K = H / 240;                   // sprite → screen scale
 const LEGS = {"white_left": {"x": 32, "y": 195, "w": 65, "h": 45}, "white_right": {"x": 59, "y": 195, "w": 66, "h": 45}, "bell_left": {"x": 31, "y": 195, "w": 63, "h": 45}, "bell_right": {"x": 69, "y": 195, "w": 62, "h": 45}};
-// Hand-drawn walk cycles: 12 frames per direction on a square transparent canvas (left is pre-mirrored).
-// Both dogs use the same canvas width W (transparent border included); feet sit at (0.5, 336/360) of it.
-// One cycle moves W/2. Frames 00/06 are the foot switches, 03/09 pass over the supporting foot.
+// Hand-drawn upright (two-leg) walk cycles: 12 frames per direction on a square transparent canvas (left is
+// pre-mirrored). Both dogs use the same canvas width W (border included); feet sit at (0.5, 336/360) of it.
+// The frame advances with real horizontal movement: phase += |dx|·360/(10.8·W)  → one frame per 0.03 W.
+// Running (only while chasing the ball) uses 16 four-leg frames, feet at (0.5, 326/360), one frame per W/24.
+const RUN = { frames: 16, ay: 326 / 360 };
 const GW = { frames: 12, W: Math.round(H * 720 / (672 - 46)), ax: 0.5, ay: 336 / 360 };
 const WALKS = {                     // dog id → frame folder, and where the mouth is on the 720² right-facing canvas
-  bell:  { dir: 'golden_walk', mouth: [540, 215] },   // lolo
-  white: { dir: 'shiba_walk',  mouth: [490, 265] },   // coco
+  bell:  { dir: 'golden_walk', run: 'golden_run', mouth: [540, 215], phase0: 0, run0: 0 },   // lolo
+  white: { dir: 'shiba_walk',  run: 'shiba_run',  mouth: [490, 265], phase0: 4, run0: 5 },   // coco
 };
 const DOGS = {
   white: { name: 'coco', face: '#fdfdfd',
@@ -27,7 +36,7 @@ const DOGS = {
 const T = MODE === 'web'
   ? { digestPoop: [50, 75], digestPee: [35, 55], peeChance: 0.35, randomPee: [150, 240], hungerPerSec: 0.3, dirtPerSec: 0.12,
       sleepAfter: 35, lonelyAfter: 22, chatEvery: [14, 24] }
-  : { digestPoop: [1800, 3600], digestPee: [1200, 2400], peeChance: 0.3, randomPee: [3600, 7200], hungerPerSec: 0.01, dirtPerSec: 0.0035,
+  : { digestPoop: [60, 3600], digestPee: [60, 3600], peeChance: 0.3, randomPee: [60, 3600],   // random 1–60 min hungerPerSec: 0.01, dirtPerSec: 0.0035,
       sleepAfter: 120, lonelyAfter: 300, chatEvery: [80, 160] };
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -49,7 +58,8 @@ const SVG = {
 };
 const hatSVG = `<svg viewBox="0 0 58 52" width="40"><path d="M5 48c-6 0-5-9 1-10-3-6 3-10 8-9 0-7 7-11 12-8 1-6 6-9 9-11-1 5 2 8 4 11 6 1 7 8 3 10 7 1 8 10 1 17z" fill="#b5733d" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/><path d="M12 38c6 3 18 3 26 0M16 28c5 2 12 2 17 0" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="43" r="2" fill="${INK}"/><circle cx="32" cy="43" r="2" fill="${INK}"/></svg>`;
 
-SVG.ball = `<svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="#d7ef5b" stroke="${INK}" stroke-width="2.6"/><path d="M3.5 7c4 1 6 5 4 11M18.5 7c-4 1-6 5-4 11" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
+SVG.poopLoose = `<svg width="56" height="26" viewBox="0 0 56 26"><path d="M6 21c-6-1-5-8 1-8 0-6 9-8 13-4 3-5 12-5 15 0 5-3 13 0 12 6 6 0 8 7 2 8-8 3-35 3-43-2z" fill="#a8693a" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/><path d="M15 15c4 2 9 2 13 0M31 13c3 1 7 1 10 0" fill="none" stroke="#7c4a22" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="9" r="2" fill="#a8693a" stroke="${INK}" stroke-width="1.6"/><circle cx="47" cy="10" r="1.6" fill="#a8693a" stroke="${INK}" stroke-width="1.4"/><ellipse cx="22" cy="12" rx="3" ry="1.2" fill="#fff" opacity=".45"/></svg>`;
+SVG.ball = `<img src="${(window.PET_IMG_BASE || 'img/')}ball.png" width="22" height="22" alt="" draggable="false">`;
 SVG.tub = `<svg width="132" height="62" viewBox="0 0 132 62"><path d="M6 14h120l-9 38c-1 5-5 8-10 8H25c-5 0-9-3-10-8z" fill="#9fd3f2" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/><rect x="2" y="7" width="128" height="11" rx="5.5" fill="#e9f6ff" stroke="${INK}" stroke-width="3.4"/><path d="M26 30c6 3 12 3 18 0M90 34c5 3 10 3 15 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="61" r="0"/></svg>`;
 SVG.foam = `<svg width="140" height="26" viewBox="0 0 140 26"><path d="M6 22c-6-8 6-14 12-9 2-9 16-10 19-2 4-8 17-7 19 1 4-7 16-6 18 2 4-8 17-6 18 2 5-7 17-4 16 4 7-2 10 6 4 9z" fill="#fff" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
 SVG.sponge = `<svg width="38" height="28" viewBox="0 0 38 28"><rect x="3" y="4" width="32" height="20" rx="6" fill="#ffd84d" stroke="${INK}" stroke-width="3"/><rect x="3" y="4" width="32" height="7" rx="3.5" fill="#7ccf7c" stroke="${INK}" stroke-width="3"/><circle cx="12" cy="17" r="1.6" fill="#e0b22a"/><circle cx="24" cy="18" r="1.8" fill="#e0b22a"/><circle cx="18" cy="15" r="1.2" fill="#e0b22a"/></svg>`;
@@ -60,11 +70,10 @@ SVG.bubble = `<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy=
 SVG.fly = `<svg width="12" height="10" viewBox="0 0 12 10"><ellipse cx="3.5" cy="3" rx="3" ry="2.2" fill="#e8f3ff" stroke="${INK}" stroke-width="1.2"/><ellipse cx="8.5" cy="3" rx="3" ry="2.2" fill="#e8f3ff" stroke="${INK}" stroke-width="1.2"/><circle cx="6" cy="6.5" r="2.6" fill="${INK}"/></svg>`;
 
 /* ---------- saved state ---------- */
-const KEY = 'desktop-pet-v1';
 const S0 = Object.assign({ dog: 'white', mood: 80, full: 60, dirt: 10, follow: false, hat: false, poops: [], puddles: [], gut: [], nextPee: 0, uid: 1, clock: 0 },
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
 if (!DOGS[S0.dog]) S0.dog = 'white';
-S0.hat = false;                         // the poop hat is only for whoever loses an online game (v2)
+S0.hat = (S0.hatUntil || 0) > Date.now();   // the poop hat: only for whoever loses an online game, for an hour
 if (typeof S0.dirt !== 'number') S0.dirt = 10;
 const S = S0;
 let saveT = 0;
@@ -104,10 +113,13 @@ const base = (window.PET_IMG_BASE || 'img/');
 function loadImg(k) { if (!IMGS[k]) { const i = new Image(); i.src = (window.PET_IMGS && window.PET_IMGS[k]) || base + k + '.png'; IMGS[k] = i; } }
 function loadDog(d) { for (const v of views) { loadImg(d + '_' + v); if (v === 'left' || v === 'right') { loadImg(d + '_' + v + '_body'); loadImg(d + '_' + v + '_leg'); } } }
 loadDog('white'); loadDog('bell');
-for (const wk of Object.values(WALKS)) for (const dir of ['right', 'left']) for (let i = 0; i < GW.frames; i++) loadImg(`${wk.dir}/${dir}/${String(i).padStart(2, '0')}`);   // preload all frames once
+for (const wk of Object.values(WALKS)) for (const dir of ['right', 'left']) {
+  for (let i = 0; i < GW.frames; i++) loadImg(`${wk.dir}/${dir}/${String(i).padStart(2, '0')}`);
+  for (let i = 0; i < RUN.frames; i++) loadImg(`${wk.run}/${dir}/${String(i).padStart(2, '0')}`);
+}   // preload all frames once
 
 /* ---------- runtime pet ---------- */
-const P = { vx: 0, settle: 0, walk: { bell: { phase: 0, total: 0 }, white: { phase: 0, total: 0 } }, x: W * 0.5, y: 0, vy: 0, facing: 1, mode: 'idle', t: 0, dur: 2, lastTouch: S.clock || 0, clock: S.clock || 0,
+const P = { vx: 0, settle: 0, walk: { bell: { phase: 0, total: 0 }, white: { phase: 4, total: 0 } }, run: { bell: { phase: 0, total: 0 }, white: { phase: 5, total: 0 } }, x: W * 0.5, y: 0, vy: 0, facing: 1, mode: 'idle', t: 0, dur: 2, lastTouch: S.clock || 0, clock: S.clock || 0,
   rub: 0, rubT: 0, zone: '', phase: 0, swing: 0, goal: null, carry: false, nextChat: (S.clock || 0) + 6, stepped: new Set() };
 for (const k of ['phase', 'total']) Object.defineProperty(P, 'w' + k, { get: () => P.walk[S.dog][k], set: v => { P.walk[S.dog][k] = v; } });
 const setMode = (m, dur) => { if (m !== 'go') { P.vx = 0; P.settle = 0; } P.mode = m; P.t = 0; P.dur = dur || 0; };
@@ -128,9 +140,13 @@ const LINES = {
   sad: ['哼！', '不理你了…'],
   ball: ['再丟一次！', '球球！球球！'],
 };
-function say(text, secs) {
+function say(text, secs, prio) {
+  // an important message (prio > 0, e.g. from your partner) isn't covered by everyday chatter while it shows
+  if (P.sayUntil && P.clock < P.sayUntil && (P.sayPrio || 0) > (prio || 0)) return;
+  P.sayPrio = prio || 0;
   sayEl.textContent = text; sayEl.classList.add('show'); P.sayUntil = P.clock + (secs || 2.6);
 }
+
 function chatter() {
   if (P.clock < P.nextChat || ['sleep', 'held', 'fall', 'bath', 'shake', 'climb'].includes(P.mode)) return;
   P.nextChat = P.clock + rand(...T.chatEvery);
@@ -163,7 +179,7 @@ function renderItems() {
   for (const p of S.poops) {
     const id = 'p' + p.id; live.add(id);
     if (!itemEls.has(id)) {
-      const e = $('div', 'item poop hit', stage); e.innerHTML = SVG.poop + SVG.stink; e.title = '點我清掉';
+      const e = $('div', 'item poop hit' + (p.loose ? ' loose' : ''), stage); e.innerHTML = (p.loose ? SVG.poopLoose : SVG.poop) + SVG.stink; e.title = '點我清掉';
       e.addEventListener('pointerdown', ev => { ev.stopPropagation(); clean('poops', p.id, e); });
       itemEls.set(id, e);
     }
@@ -252,9 +268,9 @@ function startBath() {
   if (B) return;
   for (const f of foods) f.el.remove(); foods = [];
   if (ball) { ball.el.style.display = 'none'; } P.carry = false;
-  const tubX = clamp(P.x, 90, W - 90);
+  const tubX = clamp(P.x, 90 * SC, W - 90 * SC);
   const tub = $('div', 'tub hit', stage); tub.innerHTML = SVG.tub; tub.style.left = tubX + 'px'; tub.style.top = GROUND + 'px';
-  const foam = $('div', 'tubfoam', stage); foam.innerHTML = SVG.foam; foam.style.left = tubX + 'px'; foam.style.top = (GROUND - 40) + 'px';
+  const foam = $('div', 'tubfoam', stage); foam.innerHTML = SVG.foam; foam.style.left = tubX + 'px'; foam.style.top = (GROUND - 40 * SC) + 'px';
   const tool = $('div', 'tool', stage);
   const bar = $('div', 'bathbar hit', stage);
   bar.innerHTML = `<b></b><div class="prog"><i></i></div><button title="不洗了">✕</button>`;
@@ -280,7 +296,7 @@ function setBathStage(st) {
 }
 function bathRub(dist) {
   if (!B || P.mode !== 'bath') return;
-  const k = dist / 900;
+  const k = dist / (900 * SC);          // a smaller dog needs less scrubbing
   if (B.stage === 'scrub') { B.prog = clamp(B.prog + k, 0, 1); S.dirt = clamp(S.dirt - k * 70, 0, 100); if (Math.random() < 0.5) addBubble(); }
   else if (B.stage === 'dry') { B.prog = clamp(B.prog + k * 1.2, 0, 1); }
   bathCheck();
@@ -341,14 +357,14 @@ petEl.addEventListener('pointermove', e => {
     const z = zoneAt(e.clientX, e.clientY);
     if (z) {
       P.rub += Math.abs(e.clientX - mouse.lastX) + Math.abs(e.clientY - mouse.lastY) * 0.5; P.rubT = 0.45;
-      if (P.rub > 140) {
+      if (P.rub > 140 * SC) {
         const m = z === 'head' ? 'rub' : z;
         if (P.mode !== m && !(P.mode === 'belly' && m !== 'belly')) {
           setMode(m); S.mood = clamp(S.mood + 4, 0, 100);
           if (m === 'chin') say(pick(['好舒服～', '再搔一下…']), 1.8);
           if (m === 'belly') say(pick(['肚肚給你摸！', '嘿嘿好癢～']), 1.8);
         }
-        touched(); P.rub = 60; hearts(1);
+        touched(); P.rub = 60 * SC; hearts(1);
       }
     }
   }
@@ -360,7 +376,7 @@ petEl.addEventListener('pointerup', e => {
   if (mouse.dragging) {
     mouse.dragging = false; P.vy = 0;
     if (B && B.stage === 'dry') { P.y = 0; setMode('bath'); say('還是濕濕的…', 1.6); return; }
-    if (B && Math.abs(P.x - B.tubX) < 80) { P.x = B.tubX; P.y = 0; if (B.stage === 'shake') setMode('shake', 1.6); else setMode('bath'); say('被抓到了…', 2); return; }
+    if (B && Math.abs(P.x - B.tubX) < 80 * SC + 20) { P.x = B.tubX; P.y = 0; if (B.stage === 'shake') setMode('shake', 1.6); else setMode('bath'); say('被抓到了…', 2); return; }
     setMode('fall'); return;
   }
   touched(); clickPet();
@@ -398,6 +414,7 @@ document.addEventListener('pointerdown', e => {
 });
 
 /* context menu */
+const extraActions = [];   // other modules (online.js) add menu items here
 let menuEl = null;
 function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } }
 function actions() {
@@ -408,8 +425,10 @@ function actions() {
     ['🛁 洗澡', () => startBath()],
     [(S.follow ? '✅ ' : '🐾 ') + '跟著滑鼠', () => { S.follow = !S.follow; save(); }],
     ['🧹 全部清乾淨', cleanAll],
+    ['📏 大小：' + (SIZES[S.size] || SIZES.m)[0], () => { S.size = { s: 'm', m: 'l', l: 's' }[S.size in SIZES ? S.size : 'm']; save(); location.reload(); }],
     ['🔄 換成' + DOGS[other].name, () => { S.dog = other; save(); }],
   ];
+  for (const x of extraActions) a.push(x());
   if (bridge) a.push(null, ['👋 關閉寵物', () => bridge.quit()]);
   return a;
 }
@@ -464,9 +483,15 @@ function digest(dt) {
   S.dirt = clamp(S.dirt + T.dirtPerSec * dt, 0, 100);
   const sc = MODE === 'web' ? 1 : 0.15;
   S.mood = clamp(S.mood - (S.poops.length * 0.25 + S.puddles.length * 0.12 + (S.full < 25 ? 0.3 : 0) + (S.dirt > 70 ? 0.15 : 0)) * dt * sc, 0, 100);
-  if (B || ['held', 'fall', 'eat', 'poop', 'pee', 'go'].includes(P.mode)) return;
+  if (B || ['held', 'fall', 'eat', 'poop', 'pee', 'go', 'chase', 'gotball'].includes(P.mode)) return;
   const due = S.gut.findIndex(g => g.at <= P.clock);
-  if (due >= 0) { const g = S.gut.splice(due, 1)[0]; return g.kind === 'poop' ? setMode('poop', 2.4) : setMode('pee', 2.0); }
+  if (due >= 0) {
+    const g = S.gut.splice(due, 1)[0];
+    if (g.kind !== 'poop') return setMode('pee', 2.0);
+    P.loose = Math.random() < 0.25;
+    if (P.loose) say(pick(['肚子痛痛…', '咕嚕咕嚕…不妙！', '要拉肚子了…']), 2.2);
+    return setMode('poop', P.loose ? 3.0 : 2.4);
+  }
   if (!S.nextPee || S.nextPee - P.clock > T.randomPee[1]) S.nextPee = P.clock + rand(...T.randomPee);
   if (P.clock > S.nextPee) { S.nextPee = P.clock + rand(...T.randomPee); setMode('pee', 2.0); }
 }
@@ -482,7 +507,7 @@ function stepIn() {
 // and on a reversal slow down, stand, then turn. Returns true once it has arrived (or a screen edge stops it).
 function walkStep(tx, mul, dt) {
   const d = tx - P.x, want = Math.sign(d);
-  const vmax = GW.W / 2 * (S.mood < 35 ? 0.6 : 1) * mul;      // W/2 per second ≈ 12 frames per second
+  const vmax = GW.W * 0.36 * (S.mood < 35 ? 0.6 : 1) * mul;   // 0.36 W per second = 12 frames per second
   const A = GW.W * 4;                                          // px/s²
   if (want === 0) { P.vx = 0; return P.settle <= 0; }          // exactly on the goal
   if (P.vx !== 0 && want !== 0 && Math.sign(P.vx) !== want) { // heading the other way: brake first
@@ -508,10 +533,32 @@ function walkStep(tx, mul, dt) {
 }
 // frame phase follows real horizontal displacement only (dragging, teleports and window moves never call this)
 function walkAdvance(dx) {
-  const k = Math.abs(dx) * 24 / GW.W;
+  const k = Math.abs(dx) * 360 / (10.8 * GW.W);
   P.wphase = (P.wphase + k) % GW.frames; P.wtotal += k;
 }
 const spriteWalking = () => !!WALKS[S.dog] && P.mode === 'go' && P.vx !== 0;
+
+// Chasing the ball: four-leg run, accelerating toward the ball's x. Only a ball that is low enough and
+// within reach of the mouth can be picked up — never one still up in the air. Then the dog stands up again.
+function chaseStep(dt) {
+  if (!ball || ball.held || !ball.thrown || ball.el.style.display === 'none') { setMode('idle', 1); return; }
+  const Wd = GW.W, reach = Wd * 0.3, d = ball.x - P.x;
+  if (Math.abs(d) < reach && ball.y >= GROUND - H * 0.3 && Math.abs(ball.vy) < 400) return pickUp();
+  const A = Wd * 3, vmax = Wd * (S.mood < 35 ? 0.7 : 1);              // W per second = 24 frames per second
+  const gap = Math.max(0, Math.abs(d) - reach * 0.5);                  // aim to stop with the ball just under the mouth
+  const target = Math.sign(d) * Math.min(vmax, Math.sqrt(2 * A * gap));
+  P.vx += clamp(target - P.vx, -A * dt, A * dt);
+  const nx = clamp(P.x + P.vx * dt, 30, W - 30);                       // screen edges
+  const dx = nx - P.x; P.x = nx;
+  if (dx === 0) P.vx = 0;
+  if (dx !== 0) { P.facing = Math.sign(dx); runAdvance(dx); stepIn(); }
+}
+function runAdvance(dx) { const r = P.run[S.dog]; const k = Math.abs(dx) * 24 / GW.W; r.phase = (r.phase + k) % RUN.frames; r.total += k; }
+function pickUp() {
+  P.vx = 0; P.carry = true; ball.thrown = false; ball.vx = ball.vy = 0;
+  setMode('gotball', 2.2); say(pick(['撿到了！', '球球！', '再丟一次！']), 1.8); hearts(2); touched();
+}
+const running = () => P.mode === 'chase' && P.vx !== 0;
 
 function step(dt) {
   P.clock += dt; P.t += dt;
@@ -526,8 +573,8 @@ function step(dt) {
   if (!B && food && (FREE.includes(P.mode) || (P.mode === 'go' && !P.goal.food))) {
     if (P.carry) dropBall();
     go(food.x, 1.8, () => { P.food = food; setMode('eat', 3); }); P.goal.food = true;
-  } else if (!B && ball && ball.thrown && !ball.held && !P.carry && ball.still > 0.25 && ball.el.style.display !== 'none' && Math.abs(ball.x - P.x) > 20 && FREE.includes(P.mode) && P.mode !== 'land' && P.mode !== 'dizzy' && P.clock - P.lastTouch < 60) {
-    go(ball.x, 2.0, () => { P.carry = true; say(pick(LINES.ball), 1.6); const back = mouse.x >= 0 ? mouse.x : P.x - P.facing * 200; go(back, 1.4, () => { dropBall(); setMode('happy', 1.2); hearts(2); }); });
+  } else if (!B && ball && ball.thrown && !ball.held && !P.carry && ball.el.style.display !== 'none' && FREE.includes(P.mode) && P.mode !== 'land' && P.mode !== 'dizzy') {
+    setMode('chase');
   }
   if (S.follow && !B && P.mode === 'idle' && mouse.x >= 0 && Math.abs(mouse.x - P.x) > 60) go(mouse.x, 1.6, () => setMode('idle', 0.3));
   if (P.rubT > 0) { P.rubT -= dt; if (P.rubT <= 0) P.rub = 0; }
@@ -574,7 +621,11 @@ function step(dt) {
       }
       break;
     case 'poop':
-      if (P.t > P.dur) { S.poops.push({ id: S.uid++, x: clamp(P.x + rand(-10, 10), 30, W - 30) }); P.stepped.add(S.uid - 1); save(); setMode('happy', 0.8); }
+      if (P.t > P.dur) {
+        S.poops.push({ id: S.uid++, x: clamp(P.x + rand(-10, 10), 30, W - 30), loose: !!P.loose }); P.stepped.add(S.uid - 1);
+        if (P.loose) { S.mood = clamp(S.mood - 6, 0, 100); P.loose = false; save(); say('拉肚子了…好虛', 2.2); setMode('dizzy', 1.2); }
+        else { save(); setMode('happy', 0.8); }
+      }
       break;
     case 'pee':
       if (P.t > P.dur) { S.puddles.push({ id: S.uid++, x: clamp(P.x - P.facing * 20, 40, W - 40) }); P.stepped.add(S.uid - 1); save(); setMode('idle', 1.5); }
@@ -587,6 +638,8 @@ function step(dt) {
       if (P.rubT <= 0 && P.t > (P.mode === 'belly' ? 1.2 : 0.2)) setMode('happy', 0.6);
       break;
     case 'held': break;
+    case 'chase': chaseStep(dt); break;
+    case 'gotball': if (P.t > P.dur) { dropBall(); setMode('idle', 1.5); } break;
     case 'fall':
       P.vy += 1800 * dt; P.y -= P.vy * dt;
       if (P.y <= 0) { const hard = P.vy > 700; P.y = 0; P.vy = 0; setMode(hard ? 'dizzy' : 'land', hard ? 1.2 : 0.3); if (hard) say('頭暈暈…', 1.5); }
@@ -608,21 +661,21 @@ function step(dt) {
       if (Math.random() < dt * 30) fx('spray', P.x + rand(-20, 20), GROUND - rand(20, 70), rand(-90, 90));
       if (P.t > P.dur && B) {
         setBathStage('dry'); wetEl.classList.add('show'); wetEl.style.opacity = '1';
-        const out = clamp(B.tubX + (B.tubX < W / 2 ? 1 : -1) * 165, 40, W - 40);   // hops out of the tub to be towelled
+        const out = clamp(B.tubX + (B.tubX < W / 2 ? 1 : -1) * 165 * SC, 40, W - 40);   // hops out of the tub to be towelled
         say('洗好囉～', 0.8);
-        P.facing = out > B.tubX ? 1 : -1; B.cx0 = P.x; B.cx1 = clamp(B.tubX + P.facing * 52, 40, W - 40); B.cx2 = clamp(B.tubX + P.facing * 115, 40, W - 40); B.out = out; P.cs = 'crouch';
+        P.facing = out > B.tubX ? 1 : -1; B.cx0 = P.x; B.cx1 = clamp(B.tubX + P.facing * 52 * SC, 40, W - 40); B.cx2 = clamp(B.tubX + P.facing * 115 * SC, 40, W - 40); B.out = out; P.cs = 'crouch';
         setMode('climb', 2.15);                                   // paws on the rim, then a hop over it
       }
       break;
     case 'climb': {
       if (!B) { P.y = 0; setMode('idle', 1); break; }
       const k = clamp(P.t / P.dur, 0, 1);
-      const ct = P.t, f = P.facing, RIM = 52, ez = x => x * x * (3 - 2 * x);
+      const ct = P.t, f = P.facing, RIM = 52 * SC, ez = x => x * x * (3 - 2 * x);
       if (ct < 0.3) { P.cs = 'crouch'; P.x = B.cx0; P.y = 0; }                       // crouch, eyeing the rim
-      else if (ct < 0.85) { P.cs = 'reach'; const j = ez((ct - 0.3) / 0.55); P.y = j * 26; P.x = B.cx0 + f * 8 * j; }   // front paws up on the rim, scrabbling
-      else if (ct < 1.25) { if (P.cs !== 'pull') say('嘿咻！', 1); P.cs = 'pull'; const j = ez((ct - 0.85) / 0.4); P.y = 26 + (RIM - 26) * j; P.x = B.cx0 + f * 8 + (B.cx1 - B.cx0 - f * 8) * j; }   // hauls itself up
+      else if (ct < 0.85) { P.cs = 'reach'; const j = ez((ct - 0.3) / 0.55); P.y = j * 26 * SC; P.x = B.cx0 + f * 8 * SC * j; }   // front paws up on the rim, scrabbling
+      else if (ct < 1.25) { if (P.cs !== 'pull') say('嘿咻！', 1); P.cs = 'pull'; const j = ez((ct - 0.85) / 0.4); P.y = 26 * SC + (RIM - 26 * SC) * j; P.x = B.cx0 + f * 8 * SC + (B.cx1 - B.cx0 - f * 8 * SC) * j; }   // hauls itself up
       else if (ct < 1.5) { P.cs = 'perch'; P.y = RIM; P.x = B.cx1; }               // wobbles on the edge
-      else if (ct < 1.9) { P.cs = 'hop'; const j = (ct - 1.5) / 0.4; P.x = B.cx1 + (B.cx2 - B.cx1) * j; P.y = RIM * (1 - j) + Math.sin(j * Math.PI) * 24; }   // hops down
+      else if (ct < 1.9) { P.cs = 'hop'; const j = (ct - 1.5) / 0.4; P.x = B.cx1 + (B.cx2 - B.cx1) * j; P.y = RIM * (1 - j) + Math.sin(j * Math.PI) * 24 * SC; }   // hops down
       else { if (P.cs !== 'land') for (let i = 0; i < 6; i++) fx('spray', P.x + rand(-22, 22), GROUND - 6, rand(-60, 60)); P.cs = 'land'; P.y = 0; P.x = B.cx2; }   // splashy landing
       
       
@@ -632,6 +685,7 @@ function step(dt) {
     }
   }
   if (P.mode !== 'peek' && P.mode !== 'go') P.x = clamp(P.x, 30, W - 30);
+  if (S.hat && (S.hatUntil || 0) < Date.now()) { S.hat = false; S.hatUntil = 0; save(); say('大便帽終於拿掉了～', 2); }
   saveT += dt; if (saveT > 5) { saveT = 0; save(); }
 }
 
@@ -639,7 +693,7 @@ function step(dt) {
 let lastView = '', lastLids = '';
 function viewFor() {
   switch (P.mode) {
-    case 'go': case 'pee': case 'flee': case 'climb': case 'sniff': case 'scratch': case 'nuzzle': return P.facing < 0 ? 'left' : 'right';
+    case 'go': case 'chase': case 'pee': case 'flee': case 'climb': case 'sniff': case 'scratch': case 'nuzzle': return P.facing < 0 ? 'left' : 'right';
     case 'spin': return Math.floor(P.t * 7) % 4 < 2 ? 'left' : 'right';
     case 'butt': case 'poop': case 'sulk': return 'back';
     default: return 'front';
@@ -673,16 +727,17 @@ function render() {
     if (P.mode === 'climb') { if (P.cs === 'pull') back = fwd * (25 + Math.sin(P.clock * 24) * 15); else if (P.cs === 'hop') back = fwd * 30; }
     legBack.style.transform = `translateX(${-fwd * 9 * K}px) translateY(${-Math.max(0, -Math.sin(phase)) * 2 * P.swing}px) rotate(${back}deg)`;
   }
-  const lw = spriteWalking();
+  const rn = running(), lw = spriteWalking() || rn;
   walkImg.style.display = lw ? 'block' : 'none';
   img.style.visibility = lw ? 'hidden' : 'visible';
   if (lw) {
     legFront.style.display = legBack.style.display = 'none'; lastView = '';
-    const dir = P.vx > 0 ? 'right' : 'left', i = Math.floor(P.wphase + 1e-9) % GW.frames;
-    const src = IMGS[`${WALKS[S.dog].dir}/${dir}/${String(i).padStart(2, '0')}`].src;
-    if (walkImg.dataset.src !== src) { walkImg.src = src; walkImg.dataset.src = src; walkImg.dataset.frame = i; walkImg.dataset.dir = dir; }
+    const dir = P.vx > 0 ? 'right' : 'left';
+    const i = rn ? Math.floor(P.run[S.dog].phase + 1e-9) % RUN.frames : Math.floor(P.wphase + 1e-9) % GW.frames;
+    const src = IMGS[`${rn ? WALKS[S.dog].run : WALKS[S.dog].dir}/${dir}/${String(i).padStart(2, '0')}`].src;
+    if (walkImg.dataset.src !== src) { walkImg.src = src; walkImg.dataset.src = src; walkImg.dataset.frame = i; walkImg.dataset.dir = dir; walkImg.dataset.kind = rn ? 'run' : 'walk'; }
     walkImg.style.left = (w * GW.ax - GW.W * GW.ax) + 'px';
-    walkImg.style.top = (H - GW.W * GW.ay) + 'px';
+    walkImg.style.top = (H - GW.W * (rn ? RUN.ay : GW.ay)) + 'px';
   }
   petEl.style.width = w + 'px'; petEl.style.height = H + 'px';
   petEl.style.transform = `translate(${P.x - w / 2}px, ${GROUND - H - P.y}px)`;
@@ -691,6 +746,8 @@ function render() {
   const t = P.clock; let tx = 0, ty = 0, rot = 0, sx = 1, sy = 1, flip = false;
   switch (P.mode) {
     case 'idle': sy = 1 + Math.sin(t * 2.4) * 0.012; break;
+    case 'chase': break;
+    case 'gotball': ty = -Math.abs(Math.sin(P.t * 7)) * 4; break;
     case 'go': if (!lw) { ty = -Math.abs(Math.sin(P.phase)) * 2.5; rot = Math.sin(P.phase) * 1.5; } break;
     case 'flee': ty = -Math.abs(Math.sin(t * 14)) * 4; break;
     case 'happy': ty = -Math.abs(Math.sin(P.t * 9)) * 15; sy = 1 + Math.sin(P.t * 18) * 0.03; break;
@@ -706,7 +763,7 @@ function render() {
     case 'butt': rot = Math.sin(P.t * 10) * 6; break;
     case 'sulk': rot = Math.sin(P.t * 4) * 2; sy = 0.96; break;
     case 'eat': sy = 1 - Math.abs(Math.sin(t * 12)) * 0.07; ty = 3; break;
-    case 'poop': sy = 0.86 + Math.sin(t * 30) * 0.015; sx = 1.08; break;
+    case 'poop': sy = 0.86 + Math.sin(t * (P.loose ? 55 : 30)) * (P.loose ? 0.03 : 0.015); sx = 1.08; if (P.loose) rot = Math.sin(t * 40) * 2.5; break;
     case 'pee': rot = -P.facing * 4; break;
     case 'yawn': { const k = Math.sin(Math.min(1, P.t / P.dur) * Math.PI); sy = 1 + k * 0.08; sx = 1 - k * 0.03; break; }
     case 'sneeze': { if (P.t < 0.55) { rot = -6 * (P.t / 0.55); sy = 1.04; } else { const k = Math.max(0, 1 - (P.t - 0.55) * 4); rot = 10 * k; sy = 1 - 0.08 * k; } break; }
@@ -764,7 +821,7 @@ function render() {
   if (ball) { ball.el.style.left = ball.x + 'px'; ball.el.style.top = ball.y + 'px'; ball.el.style.visibility = P.carry ? 'hidden' : 'visible'; }
 
   // foods
-  for (const f of foods) { f.el.style.left = f.x + 'px'; f.el.style.top = (f.y + 4) + 'px'; f.el.style.transform = `translate(-50%,-100%) scale(${0.5 + 0.5 * f.left})`; }
+  for (const f of foods) { f.el.style.left = f.x + 'px'; f.el.style.top = (f.y + 4) + 'px'; f.el.style.transform = `translate(-50%,-100%) scale(${(0.5 + 0.5 * f.left) * (0.55 + 0.45 * SC)})`; }
 
   // overhead bubble: sad cloud / hungry thought
   let ob = '';
@@ -829,9 +886,12 @@ const listeners = [];
 function emit() { for (const l of listeners) l(S, P); }
 setInterval(emit, 400);
 window.__pet = {
-  S, P, DOGS, GW, WALKS, go, step, render, actions, feed, cleanAll, clickPet, throwBall, startBath, endBath, setMode, say,
+  S, P, T, DOGS, GW, RUN, WALKS, go, step, render, actions, feed, cleanAll, clickPet, throwBall, startBath, endBath, setMode, say,
   get B() { return B; }, get ball() { return ball; },
-  setHat(v) { S.hat = !!v; save(); },   // v2: put on the loser of an online game
+  setHat(v, untilMs) { S.hat = !!v; S.hatUntil = v ? (untilMs || Date.now() + 3600e3) : 0; save(); },   // the loser of an online game
+  hearts, fx, emit, touched, extraActions, art: { SVG, hatSVG }, H, SC, GW, WALKS, DOGS_IMG: (d, v) => IMGS[d + '_' + v] && IMGS[d + '_' + v].src,
+  get ground() { return GROUND; }, get W() { return W; }, get mouse() { return mouse; }, viewFor, mode: MODE, bridge,
+  captureAll,
   onChange: f => listeners.push(f),
   pause(v) { paused = v; },
   sim(seconds, dt = 1 / 30) { for (let i = 0; i < seconds / dt; i++) step(dt); render(); emit(); },
