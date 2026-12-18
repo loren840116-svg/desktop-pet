@@ -23,6 +23,10 @@ body.web { background: linear-gradient(160deg, #cfe6f5 0%, #f6e7f0 55%, #fdf1d8 
 /* items */
 .item { position: absolute; transform: translate(-50%, -100%) scale(var(--isc, 1)); transform-origin: 50% 100%; cursor: pointer; }
 .item svg { display: block; }
+.item.potty { transform: translate(-50%, -100%); }
+.item .potty-icon { display: block; pointer-events: none; animation: pottyIn .3s ease-out; }
+@keyframes pottyIn { from { transform: scale(0); } to { transform: scale(1); } }
+.item.potty .stink { position: absolute; left: 50%; bottom: 60%; transform: translateX(-50%) scale(var(--isc, 1)); }
 .poop .stink { position: absolute; left: 50%; bottom: 100%; width: 40px; height: 30px; transform: translateX(-50%); pointer-events: none; }
 .poop .stink path { animation: stink 2.2s ease-in-out infinite; opacity: .0; }
 .poop .stink path:nth-child(2) { animation-delay: .7s; }

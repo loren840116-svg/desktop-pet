@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "minShell": 1,
  "files": [
   {
@@ -326,6 +326,981 @@
    "path": "img/golden_walk/right/11.png",
    "size": 28971,
    "sha256": "c5bc75c8a6e0cb0769dd5ab248cc92d261a709bfca92e1530a6177401d2a1987"
+  },
+  {
+   "path": "img/potty/diarrhea.png",
+   "size": 5046,
+   "sha256": "d8f59f6fb3eef7b963330a4a0f75f9ff83cae35461c2dbd07e92e27d0f9c072a"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/00.png",
+   "size": 27024,
+   "sha256": "d010f1ed6bb56be051835d388f33ea9817a8913e678ef31c78e9d1c706063c74"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/01.png",
+   "size": 27073,
+   "sha256": "076fae7fd3b52618a839b2593f86204dda72e750ee4f4719604acc5928322fca"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/02.png",
+   "size": 28795,
+   "sha256": "4afa7c9ec96c2b05aa039bb15496921d64e68aaed7e6b98d7ce9121d38863e63"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/03.png",
+   "size": 28754,
+   "sha256": "256b54f7bc57d0e08ee97ad8fbf7a0868fcc82f0147a683c093c20cdf1c98ca6"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/04.png",
+   "size": 28754,
+   "sha256": "e088b17981687171f6884d4c45f91e5aa383201fe564b8d49167a03664e71230"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/05.png",
+   "size": 28692,
+   "sha256": "97255d538cb2cc5f8e8008afdf6435acd2a8d3ad9ee306bfbdb86fe8f4fb9104"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/06.png",
+   "size": 28835,
+   "sha256": "859520121b43cbcf6c1e6d2f98ce26a044bba595424b5cb4c18de8c0b6a9d4d0"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/07.png",
+   "size": 28696,
+   "sha256": "6dcf73b697aeb25f77851ce263b1fa5650f8ef535f30e4e57cad648bfe101d32"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/08.png",
+   "size": 28629,
+   "sha256": "5c8bd8edb77c8644dfcbb6d083f10ce013b43220db26d993030d78980b505a28"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/09.png",
+   "size": 28973,
+   "sha256": "1d416819e7a175b03d6af7fc8cf00864da2e33d00808ed4ef225e22e6efeb454"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/10.png",
+   "size": 28619,
+   "sha256": "8e829fd49532119b165245f10b67460118bda75a9e8f91fcd0c15be97245720d"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/11.png",
+   "size": 28779,
+   "sha256": "36ad9271497e2c3805b51ee9ac7503bce3a042b8ca25e17ddd3652201348e1b4"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/12.png",
+   "size": 29011,
+   "sha256": "9bcb8d62eb54567aea3c8cbcca7e82dc6a668e3487b385f5d89894fa8b791322"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/13.png",
+   "size": 28674,
+   "sha256": "f723872f5b1cd4d712d1ccef74c232740e012299fa7a3505308991cda1427e21"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/14.png",
+   "size": 28648,
+   "sha256": "f89df8bb5766d32f34cdd5318e1177ec59b814d69f71963a3f715c420436b6c6"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/15.png",
+   "size": 28879,
+   "sha256": "ea23a61d2764b0483f939861dd7d55a304d6e3d21ffba9008ff20bd10c5ac84d"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/16.png",
+   "size": 28581,
+   "sha256": "86f582d0022549f1da56689ec3c86804ed3e98f6ec15c29d39c93729bdc38065"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/17.png",
+   "size": 28761,
+   "sha256": "c8ec4b97eed2b4372401a83ccfb9f6ce54cf9f04a4f74c9dfecf098fc5e14da1"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/18.png",
+   "size": 29119,
+   "sha256": "e933dadab3c3c276fec44e554e45e5282e919a480be76f8df1bcc1b8f1814afc"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/19.png",
+   "size": 29010,
+   "sha256": "fe6555b4b67877fba240e258ca0f0739dd4e93096fd96c6f506b90b7d5027325"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/20.png",
+   "size": 28969,
+   "sha256": "480045188e052556ff3a963f6da9f5d52eb58f639689175fa2cb17597778d907"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/21.png",
+   "size": 28972,
+   "sha256": "97e5dd4b2e821975cc63e14649946501fbc79c545d2c9b411dbb4e7a1c28f91e"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/22.png",
+   "size": 28844,
+   "sha256": "aa99e99acae30e7999b2d8174d924f497c3f7496acb3f3acf6743a61fc8f664b"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/23.png",
+   "size": 28531,
+   "sha256": "bb5393a38c29b25756ca16c0f8e0c8247b47f7679caf39710b45fc903d2f7fe9"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/24.png",
+   "size": 28665,
+   "sha256": "72e8d373cace23a4ecebd33d4af599bc6c6b848d172c5dd3bbcdee73090c566b"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/25.png",
+   "size": 28782,
+   "sha256": "558b3b986d70e3a6c74bf387a0f2cd70e9c4eaa65fbcc4a94b1e447aeb2e0623"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/26.png",
+   "size": 28865,
+   "sha256": "04ba029bcc81fc18abcde5e1dcbe8dc575b40521571966424f09bb9b9665b1e9"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/27.png",
+   "size": 28637,
+   "sha256": "f7091d87a843a960961bddde348a7672bdc45b06523a7664e40eecfee7c611c1"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/28.png",
+   "size": 28703,
+   "sha256": "32ad86bbcda60a7f383aaf5bc83a80f1a9449c75e78aad36e72730980465ab1d"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/29.png",
+   "size": 28410,
+   "sha256": "7207247bcddc6d15ece6d7b207e239bbf7c0a0ce68a36352bdf8b0e5398a898a"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/30.png",
+   "size": 28501,
+   "sha256": "c382cc790f9244f56f744e73a917607e9ed210cb300a10e6eea3d5ccd5c98a04"
+  },
+  {
+   "path": "img/potty/golden/diarrhea/31.png",
+   "size": 26961,
+   "sha256": "f8b209d0a3d6f9be45afcec6ff0ae3c6465cc4175be423c3dfa135aca2ed3c25"
+  },
+  {
+   "path": "img/potty/golden/pee/00.png",
+   "size": 27024,
+   "sha256": "d010f1ed6bb56be051835d388f33ea9817a8913e678ef31c78e9d1c706063c74"
+  },
+  {
+   "path": "img/potty/golden/pee/01.png",
+   "size": 27073,
+   "sha256": "076fae7fd3b52618a839b2593f86204dda72e750ee4f4719604acc5928322fca"
+  },
+  {
+   "path": "img/potty/golden/pee/02.png",
+   "size": 27072,
+   "sha256": "5a54a7eebe1e1eaa2d9fa9fada03d57be4968ea20076ecbb5a25e360ff6304f4"
+  },
+  {
+   "path": "img/potty/golden/pee/03.png",
+   "size": 27174,
+   "sha256": "f80d8afe19a5b8f3adb9aa92230fbe956a928553a551c4dc2f31dd04d0083ca3"
+  },
+  {
+   "path": "img/potty/golden/pee/04.png",
+   "size": 27258,
+   "sha256": "0584c955a0c6b9398f2b65b8958e37ff748cd77189f9aa436cf2c55fbde6f00c"
+  },
+  {
+   "path": "img/potty/golden/pee/05.png",
+   "size": 27283,
+   "sha256": "58ef31fef74e4e2ae0386a44c6892010eff88bfd06dcc1fdcc961b21915c861e"
+  },
+  {
+   "path": "img/potty/golden/pee/06.png",
+   "size": 26970,
+   "sha256": "e9c93f79529a7662670e5456b9563fbb9af38f5e80c987cb0d1388d4f9a8bfe3"
+  },
+  {
+   "path": "img/potty/golden/pee/07.png",
+   "size": 27107,
+   "sha256": "d23b1e9459341a3f8d340ca018f76b3e64eb4499694916f6e71a2203f5183bde"
+  },
+  {
+   "path": "img/potty/golden/pee/08.png",
+   "size": 27193,
+   "sha256": "672d0d05e435790157586b3db967200a35e1064c3129625ed41836e6c3f1498b"
+  },
+  {
+   "path": "img/potty/golden/pee/09.png",
+   "size": 27233,
+   "sha256": "ca33e33c9d8ff2fdb17f060fe47f7f902ca700c3d28c8bba30f22bf0e1c2ddd3"
+  },
+  {
+   "path": "img/potty/golden/pee/10.png",
+   "size": 27984,
+   "sha256": "1244eca8243b218e1bfd9ee898d0510563eb7b631073eecafdccd04b83ccf34d"
+  },
+  {
+   "path": "img/potty/golden/pee/11.png",
+   "size": 28076,
+   "sha256": "b8943bce9c5f28c767f39e76876a0a2b1a88ac5c329aa36fcc83664a7315f724"
+  },
+  {
+   "path": "img/potty/golden/pee/12.png",
+   "size": 28031,
+   "sha256": "911ce4c3f8a7bc69f286316136f7077194de95c78fc58b70bbfcd02077391d30"
+  },
+  {
+   "path": "img/potty/golden/pee/13.png",
+   "size": 28018,
+   "sha256": "1b1476e60845014e904fe1d7e7ca404893194019dae2badad7bb5e89ef0d618a"
+  },
+  {
+   "path": "img/potty/golden/pee/14.png",
+   "size": 27928,
+   "sha256": "2eda45e25e127fa9425e0071092562ae22461353b75c8277c9edbcef080bbcac"
+  },
+  {
+   "path": "img/potty/golden/pee/15.png",
+   "size": 27753,
+   "sha256": "ce550825f18de24986f18f3c2cd7de212ee12e8e5ac281818e7ada48f49d0ed1"
+  },
+  {
+   "path": "img/potty/golden/pee/16.png",
+   "size": 27940,
+   "sha256": "e5ea2198c21c40d622dfd51ff285daa77ccc700f5843f5cfa0f07b10bc0bde79"
+  },
+  {
+   "path": "img/potty/golden/pee/17.png",
+   "size": 27935,
+   "sha256": "4acf6b6d843e3f3b71676e53add84acb4ae175cced10afc0a4fe011d9ba07cd5"
+  },
+  {
+   "path": "img/potty/golden/pee/18.png",
+   "size": 28344,
+   "sha256": "f3d9772e1a73fd9592f9b37e4e10446a722befeb8b701af0d36850b4c8c038be"
+  },
+  {
+   "path": "img/potty/golden/pee/19.png",
+   "size": 27542,
+   "sha256": "f78885f2ec42f8b5d5aafdad6b64140d65c3035a0cd662617c0a1259c0cc256e"
+  },
+  {
+   "path": "img/potty/golden/pee/20.png",
+   "size": 27599,
+   "sha256": "3f99d30a7aceacd5663b2677155996085b1e03cd0df7a8486cfe05d5ebc21620"
+  },
+  {
+   "path": "img/potty/golden/pee/21.png",
+   "size": 27553,
+   "sha256": "dd8bf32011a0f0b6a279782ffcac520720e5dae453ec374455b41260d546f4d1"
+  },
+  {
+   "path": "img/potty/golden/pee/22.png",
+   "size": 27527,
+   "sha256": "8731e6eb6917bbcb717b3a5d9befc51cd2b8b1987f658478149354d2db7c84c7"
+  },
+  {
+   "path": "img/potty/golden/pee/23.png",
+   "size": 27606,
+   "sha256": "4bff4eab06c5492cfb00d2b85353e5426b8c2d3e2474dfca7ff8c9c0f85d5452"
+  },
+  {
+   "path": "img/potty/golden/pee/24.png",
+   "size": 27359,
+   "sha256": "50aab5674c9980b71f55153225539be1a776ffbdc4bade15c58ab98251b74723"
+  },
+  {
+   "path": "img/potty/golden/pee/25.png",
+   "size": 27426,
+   "sha256": "ef7e856fa796f0d3495a0624f6faa42feade4b1246e398c078db54d828a27cce"
+  },
+  {
+   "path": "img/potty/golden/pee/26.png",
+   "size": 27480,
+   "sha256": "5daae328ebf582a12fa066f69e84f7d449303edd686e815db6215312de2f14a5"
+  },
+  {
+   "path": "img/potty/golden/pee/27.png",
+   "size": 27471,
+   "sha256": "d9f46f8da3f3b4ce29dc701cd09340697b06443b08e15c109542759eefb1a2d8"
+  },
+  {
+   "path": "img/potty/golden/pee/28.png",
+   "size": 26974,
+   "sha256": "814af2f9e70d50965e6f664e59671cb2e90373bc53d95ac655cc100ae460761b"
+  },
+  {
+   "path": "img/potty/golden/pee/29.png",
+   "size": 26976,
+   "sha256": "653f1204803ab5520e6b694df41d9e47cfcd8e97aaf878c5305c4564690a89d2"
+  },
+  {
+   "path": "img/potty/golden/pee/30.png",
+   "size": 27056,
+   "sha256": "6d580f6ad59dd4ddc4652fe88a4131afca295ea0879e0164c81cf1c197f69d62"
+  },
+  {
+   "path": "img/potty/golden/pee/31.png",
+   "size": 26961,
+   "sha256": "f8b209d0a3d6f9be45afcec6ff0ae3c6465cc4175be423c3dfa135aca2ed3c25"
+  },
+  {
+   "path": "img/potty/golden/poop/00.png",
+   "size": 27024,
+   "sha256": "d010f1ed6bb56be051835d388f33ea9817a8913e678ef31c78e9d1c706063c74"
+  },
+  {
+   "path": "img/potty/golden/poop/01.png",
+   "size": 27073,
+   "sha256": "076fae7fd3b52618a839b2593f86204dda72e750ee4f4719604acc5928322fca"
+  },
+  {
+   "path": "img/potty/golden/poop/02.png",
+   "size": 27072,
+   "sha256": "5a54a7eebe1e1eaa2d9fa9fada03d57be4968ea20076ecbb5a25e360ff6304f4"
+  },
+  {
+   "path": "img/potty/golden/poop/03.png",
+   "size": 27137,
+   "sha256": "67dd7b08b525658bb6906ff79ffa9b8931789d891b5f63fb7ed40251d08b5fe0"
+  },
+  {
+   "path": "img/potty/golden/poop/04.png",
+   "size": 27093,
+   "sha256": "84fb56bea162928b13f5d3e251b7dd690c8c8e6710423a8bffd76a9679c6a548"
+  },
+  {
+   "path": "img/potty/golden/poop/05.png",
+   "size": 27277,
+   "sha256": "eb963d223260d021df116c04668a877ba36981c965ab8201410959e440be2f88"
+  },
+  {
+   "path": "img/potty/golden/poop/06.png",
+   "size": 26705,
+   "sha256": "cd06be5a55d30f9f10f8edb96094ad0a4c971ac3f55f9740f105f69810260531"
+  },
+  {
+   "path": "img/potty/golden/poop/07.png",
+   "size": 26644,
+   "sha256": "387b1e2bb807ce144b769baefccee8cc756d9661c355a70178966bd0a148b44a"
+  },
+  {
+   "path": "img/potty/golden/poop/08.png",
+   "size": 26614,
+   "sha256": "c798b5231a418d0c98b9bb9d19c0ae841c734a4dfdc03f448ef5d9a34b9e5598"
+  },
+  {
+   "path": "img/potty/golden/poop/09.png",
+   "size": 26713,
+   "sha256": "0e3de2844b5cbb3406752f35b0e3996edcb6976a64ca65bc4b69e2033ca960ff"
+  },
+  {
+   "path": "img/potty/golden/poop/10.png",
+   "size": 26693,
+   "sha256": "5ff36c4a210dd063fa94fd883a9fc7f833aac759f9ed7d214d6e8fe9a9755025"
+  },
+  {
+   "path": "img/potty/golden/poop/11.png",
+   "size": 26895,
+   "sha256": "2d278b138317d44b1a9da69020236f2452dd779abfa51a4d5d9a5681b925b300"
+  },
+  {
+   "path": "img/potty/golden/poop/12.png",
+   "size": 26821,
+   "sha256": "cf59c66afa3c8a265744f4084d98de90593cf52cd8f0e00076fc34603aa3c39e"
+  },
+  {
+   "path": "img/potty/golden/poop/13.png",
+   "size": 26878,
+   "sha256": "5fe01a189b222d2d2250b73c6d5314d837edfee31ae1f5e77af26db0190ab903"
+  },
+  {
+   "path": "img/potty/golden/poop/14.png",
+   "size": 26721,
+   "sha256": "45c455633b22daeec2a5e7215c69dae532532741a5cf4648898e6666d6e35b6d"
+  },
+  {
+   "path": "img/potty/golden/poop/15.png",
+   "size": 26711,
+   "sha256": "0b29faecf595fa8534806b12b364afb2b6cf7e1f607fec2650444074004c524b"
+  },
+  {
+   "path": "img/potty/golden/poop/16.png",
+   "size": 26860,
+   "sha256": "2adb340e35647f35b0a18b32b0ee7f10fe6a194d30d243a7c711e305769a3fa9"
+  },
+  {
+   "path": "img/potty/golden/poop/17.png",
+   "size": 26682,
+   "sha256": "ff3ae3d01c0855925bf3e419b7829b373b1080a76e0c079b38b1517eb27dc2e6"
+  },
+  {
+   "path": "img/potty/golden/poop/18.png",
+   "size": 27226,
+   "sha256": "4f0d1cff95ade509db7bb4a03650d55ab11612f4129d98f5edeb1c2e0d68a57c"
+  },
+  {
+   "path": "img/potty/golden/poop/19.png",
+   "size": 27258,
+   "sha256": "9c9cf8ac2d61c451853c7ac2f052cda952ac8769d4b97980796c09b3845a3ae8"
+  },
+  {
+   "path": "img/potty/golden/poop/20.png",
+   "size": 27276,
+   "sha256": "68d22e0f7f27459a5cf501dfb5006bf790b42fdc322127cdee9713cdfcc6cadd"
+  },
+  {
+   "path": "img/potty/golden/poop/21.png",
+   "size": 27197,
+   "sha256": "adbc2f4f3570a98321dae3f981b5fd91cc2a13da70d9d7feb63c70370b14220b"
+  },
+  {
+   "path": "img/potty/golden/poop/22.png",
+   "size": 27118,
+   "sha256": "a3ccc4588eb4d99f8834810007559181ea79f30db65ecf8c895ca26621ad3e45"
+  },
+  {
+   "path": "img/potty/golden/poop/23.png",
+   "size": 27181,
+   "sha256": "345bcbcb187daecda1b7043fe9b7d87747ef106a80017482366729198e27ea10"
+  },
+  {
+   "path": "img/potty/golden/poop/24.png",
+   "size": 27230,
+   "sha256": "adb4e824b541f0e616fe4ba1495f32b570d356c2f146e47114b410d205b9879f"
+  },
+  {
+   "path": "img/potty/golden/poop/25.png",
+   "size": 27243,
+   "sha256": "16ef0312d7acf15d76b7da803c3439d990fb33841d8d285dcfe46550ef129bee"
+  },
+  {
+   "path": "img/potty/golden/poop/26.png",
+   "size": 27292,
+   "sha256": "6b7b24d1b9f14ec180f542dda5267a94d6479553d7debc17c96a9ae88566cd2a"
+  },
+  {
+   "path": "img/potty/golden/poop/27.png",
+   "size": 27270,
+   "sha256": "7482dcb0cfbfa417a0e337c06f5e2ddc2f280e0f79adef40ee5ac5c1e7759d82"
+  },
+  {
+   "path": "img/potty/golden/poop/28.png",
+   "size": 27011,
+   "sha256": "9ff956532c836540be255aeb1c20ee6c195ff8f5ee074201b13969c63d9e465f"
+  },
+  {
+   "path": "img/potty/golden/poop/29.png",
+   "size": 26950,
+   "sha256": "1103f6156c01fc1ee7763f21b0b496e786cd5b79fcd25550560bb41808eb85b5"
+  },
+  {
+   "path": "img/potty/golden/poop/30.png",
+   "size": 27056,
+   "sha256": "6d580f6ad59dd4ddc4652fe88a4131afca295ea0879e0164c81cf1c197f69d62"
+  },
+  {
+   "path": "img/potty/golden/poop/31.png",
+   "size": 26961,
+   "sha256": "f8b209d0a3d6f9be45afcec6ff0ae3c6465cc4175be423c3dfa135aca2ed3c25"
+  },
+  {
+   "path": "img/potty/pee.png",
+   "size": 4677,
+   "sha256": "c0008291c3ac9e0248e115c5efdd2da08a27b5d447e19e1162fe9bc8832e92bc"
+  },
+  {
+   "path": "img/potty/poop.png",
+   "size": 6218,
+   "sha256": "f889a9c427d63455196e506dcc705c157bc6eda5371abe12b7196a4beaf51f89"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/00.png",
+   "size": 27099,
+   "sha256": "7321c6a03724b57b7c5993364f562dcdd93bfacbab527ef22d4bf6fee9a685d2"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/01.png",
+   "size": 27118,
+   "sha256": "c334ae9de5657d81c450c10c71c5c1c0ecfc67502e5b460f58ae25275cea7310"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/02.png",
+   "size": 28961,
+   "sha256": "7b287b7258397641482154c5d9de1e72d47f5e9d85261cea5c8b4569f0e0d9e0"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/03.png",
+   "size": 28879,
+   "sha256": "39315c7971690bc48184019a4cc87fa71072a2473f1949d43db43381c510c246"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/04.png",
+   "size": 29046,
+   "sha256": "a7ae3d724d3e8eea9574d4c5698d9e54e93cd91f6901fd8abdc848291d82c93d"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/05.png",
+   "size": 28942,
+   "sha256": "1e4205d44d1b57155f60b8f51e91b114032bf05c839c39b425e324d4a2482853"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/06.png",
+   "size": 28988,
+   "sha256": "b0312f2aa7905d5fe51d8a69df421209bfcd819c019b7d960d9563997e8e8d69"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/07.png",
+   "size": 28908,
+   "sha256": "eac02097f3893b2f2e48502bc66c313d661e7c12799a8521263538012485b54c"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/08.png",
+   "size": 28853,
+   "sha256": "ed1f5eaee4e53da4eddd6af271f8aee445ccc6dd83dea258f683186598ad2c25"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/09.png",
+   "size": 29031,
+   "sha256": "0f3c345d9c9e48f336f62cf6fdec435fd411086401c313ef1de99d7d03152c7a"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/10.png",
+   "size": 28905,
+   "sha256": "6e6aaf2c2bcbea0a4b8bf1d40033afd1a6345ff39912fc181ef0f0d172c258d3"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/11.png",
+   "size": 29168,
+   "sha256": "c7321699d1975151a46e1a9aef59ff7eb71751acc02c63c296de66a3d708cd2e"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/12.png",
+   "size": 29369,
+   "sha256": "98038fb696a403f32ae398f9e0389ff6eefd988d9c2d2e0f1a88cf8cd72abff6"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/13.png",
+   "size": 29151,
+   "sha256": "f68e8d9b8aba9e4d0043e3738b882a6f82c4b57663c1255d04a415acfbba869a"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/14.png",
+   "size": 29176,
+   "sha256": "c25337ae63098313a167747c15c9a462606c41711283cb6e23353ab48958d40b"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/15.png",
+   "size": 29204,
+   "sha256": "f683f25307e9f0f2e65e73456f7b3cf21c913d7f8fbe4e24e762ac4b9d3ee30f"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/16.png",
+   "size": 29077,
+   "sha256": "1bdd84c820c837627f5da82b323f49ff727c46787d85344fbd535fefc040ce60"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/17.png",
+   "size": 28991,
+   "sha256": "396238bb010499d9c698d294419206333ff66d9c130117d22d434112bf8c57dd"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/18.png",
+   "size": 29044,
+   "sha256": "f30f78c195bde5797c1fc4799747e05e8613666ee4e0c106e5f790b54f5da6d8"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/19.png",
+   "size": 28863,
+   "sha256": "0be8ac8acea52f3cd1eb785b6f5e3f19c1e0a8a0cf26fc1b2b75ee72df84bc68"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/20.png",
+   "size": 28695,
+   "sha256": "eab36039ca2d3e257814aedeb19c22cf4e63fb23616d14708dd16418c9868126"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/21.png",
+   "size": 28743,
+   "sha256": "315198eef95ca5d5e1a88e5feb8a52189aa9e70b83331218d0c6393a49c55ab3"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/22.png",
+   "size": 28615,
+   "sha256": "d58294c6fda1961bf313e7b110591c5c4fa46c9d6af916411b6ad76429e8703d"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/23.png",
+   "size": 28645,
+   "sha256": "b96c78cbe96fb4a43a059ee3eab4af939551e17449703deaf601fa9064e0dd0e"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/24.png",
+   "size": 28886,
+   "sha256": "c4d321939ec0d69aaaebfe88ccf849647b09700a2a198de557f192f3d358d849"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/25.png",
+   "size": 29015,
+   "sha256": "d95a8c184954bd598a1f99738e2d91d21fb86c4d419d3453fec3451ac4b3b09e"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/26.png",
+   "size": 29327,
+   "sha256": "3a6adbc6b50457d3770390cb8e841ad631a461e2abf4ae849d96d98da50c23cf"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/27.png",
+   "size": 29108,
+   "sha256": "80d131d7ea4d283b26d5657640ba2bdaefecadf418172dc7b7006aa89c9df261"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/28.png",
+   "size": 28998,
+   "sha256": "b9f353a673bfe176e2044b82e71e7738e4b6dde0fe743ced44e06eab6e20cd1d"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/29.png",
+   "size": 29117,
+   "sha256": "b5dbc4556ccb69223643d37a290200d124a1253fd788018250fa4c2260d28f88"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/30.png",
+   "size": 29143,
+   "sha256": "0d813fa8fadcac1c3a2649856b670d2c758d4532e1227169244e9eac2e47ef71"
+  },
+  {
+   "path": "img/potty/shiba/diarrhea/31.png",
+   "size": 27432,
+   "sha256": "14e9a8fcddac4032f196c5b701086f0bcb9e63de88c64a36bb53b0b61afed486"
+  },
+  {
+   "path": "img/potty/shiba/pee/00.png",
+   "size": 27099,
+   "sha256": "7321c6a03724b57b7c5993364f562dcdd93bfacbab527ef22d4bf6fee9a685d2"
+  },
+  {
+   "path": "img/potty/shiba/pee/01.png",
+   "size": 27118,
+   "sha256": "c334ae9de5657d81c450c10c71c5c1c0ecfc67502e5b460f58ae25275cea7310"
+  },
+  {
+   "path": "img/potty/shiba/pee/02.png",
+   "size": 27234,
+   "sha256": "586c472f323f13c9c5edc3c3092ec16ccc2d0b3a64fbd10e227cfabd3d923a9d"
+  },
+  {
+   "path": "img/potty/shiba/pee/03.png",
+   "size": 27114,
+   "sha256": "3f7c2d8a0261569e5b88e700e636be9120cde465dbcae3ca523b0271c60ac61f"
+  },
+  {
+   "path": "img/potty/shiba/pee/04.png",
+   "size": 27181,
+   "sha256": "a56ca6aced5c9fbf92918624f95362ceb0debb1cf04f8d8ed8cb3d004258239f"
+  },
+  {
+   "path": "img/potty/shiba/pee/05.png",
+   "size": 26890,
+   "sha256": "41faf8c717bf933cb48c802a6b53a5eb8a8d9bc71b2ee7487f4ac17b69faa65e"
+  },
+  {
+   "path": "img/potty/shiba/pee/06.png",
+   "size": 25622,
+   "sha256": "a443431f87533a63bd4a82b304f9e116ad9a6af32dcdf8c840836a2cf9aae618"
+  },
+  {
+   "path": "img/potty/shiba/pee/07.png",
+   "size": 25482,
+   "sha256": "b3c4dfe55da53cd8bafceea2ed2c33d83f0275dff95fe2d28319790352248cfe"
+  },
+  {
+   "path": "img/potty/shiba/pee/08.png",
+   "size": 25411,
+   "sha256": "5f20d7ba6e990e7ae8a1d76781c25a10fb68387036f7860fe76dacb12a4ac139"
+  },
+  {
+   "path": "img/potty/shiba/pee/09.png",
+   "size": 25218,
+   "sha256": "66acd525c814910e3d52af8f50128162f31371a5e4c3b5b1803f1e6f0d54da14"
+  },
+  {
+   "path": "img/potty/shiba/pee/10.png",
+   "size": 25963,
+   "sha256": "4960443ef63ca3d10e5917810bb88fb4a63b967fd5a8d28e0e307ed31cf5b61d"
+  },
+  {
+   "path": "img/potty/shiba/pee/11.png",
+   "size": 26008,
+   "sha256": "d63d311ba5d1fca5b768b95d72eba107f567da10d638f7d12790e036c189901a"
+  },
+  {
+   "path": "img/potty/shiba/pee/12.png",
+   "size": 26054,
+   "sha256": "b3b03d44b582cb30c40048d1f92cb1a697d5587f06cba8f777cc986bbb9a1fcc"
+  },
+  {
+   "path": "img/potty/shiba/pee/13.png",
+   "size": 25930,
+   "sha256": "1d5a6620643e775f300f4e7d68063a6fdbb9fce2ec95c0db28ad672acaee4fe0"
+  },
+  {
+   "path": "img/potty/shiba/pee/14.png",
+   "size": 26059,
+   "sha256": "be71707664c399aaf37d76d19e7d5b3b2abb6f59a6def5b79056a061bb381e01"
+  },
+  {
+   "path": "img/potty/shiba/pee/15.png",
+   "size": 25931,
+   "sha256": "a7c73b8c1812ac4dba70645dab84f021abe9e48072317eb842995418859e050f"
+  },
+  {
+   "path": "img/potty/shiba/pee/16.png",
+   "size": 26024,
+   "sha256": "cd1383b4827aaccaeb862d509d6a8d923dd735c119126154cba99aced0800af0"
+  },
+  {
+   "path": "img/potty/shiba/pee/17.png",
+   "size": 25955,
+   "sha256": "e797c5739490aa63902e6572e3e5aa88ee39841b287f97e21493ec02e8d0747c"
+  },
+  {
+   "path": "img/potty/shiba/pee/18.png",
+   "size": 26511,
+   "sha256": "777cfd952081b23f04266da0fc24390585da029f7e74c0d25e9ba6fab2d723a5"
+  },
+  {
+   "path": "img/potty/shiba/pee/19.png",
+   "size": 25885,
+   "sha256": "17e339f2a33260cbe03c59958e4309b9a8de781211678835000d0199235372e3"
+  },
+  {
+   "path": "img/potty/shiba/pee/20.png",
+   "size": 25782,
+   "sha256": "0585410033cc366adbaa8baea3172cee9c499bc078e05fddc8b6aaa62535184d"
+  },
+  {
+   "path": "img/potty/shiba/pee/21.png",
+   "size": 25770,
+   "sha256": "8efd82994e376112e5695f28af30b30d2b26aa59ca078ea795ab14578ad20ea5"
+  },
+  {
+   "path": "img/potty/shiba/pee/22.png",
+   "size": 25707,
+   "sha256": "0b6325af2522932e6c3409fde1547aece16ab2ab5f9b1a6cedf63ad612726fc6"
+  },
+  {
+   "path": "img/potty/shiba/pee/23.png",
+   "size": 25828,
+   "sha256": "791d306df74a0b0f325af6dbf0688f07ca004845a70a502b5cffded6a581d9e9"
+  },
+  {
+   "path": "img/potty/shiba/pee/24.png",
+   "size": 26113,
+   "sha256": "12db05aa0600eeaba5f6d5f3494c0717eb37bb5b5181a4d86c65ef541013cad4"
+  },
+  {
+   "path": "img/potty/shiba/pee/25.png",
+   "size": 26328,
+   "sha256": "f0358e932622b24a8b160466f8a2eecd0c1bd40e39d51a4fe756ef26e8495080"
+  },
+  {
+   "path": "img/potty/shiba/pee/26.png",
+   "size": 26634,
+   "sha256": "dae41173960fce19db8a156b4b02a32bea05199da3a1795ce453753afe85fee7"
+  },
+  {
+   "path": "img/potty/shiba/pee/27.png",
+   "size": 27067,
+   "sha256": "9a65d63d5f8c9a6743e30f81b73e16c2179f4b72f7e64d35ffa5870f3480c01b"
+  },
+  {
+   "path": "img/potty/shiba/pee/28.png",
+   "size": 27249,
+   "sha256": "b259893156477b390a7c1715b3127e1ebc49b1510e2054f2bfba84756233fe74"
+  },
+  {
+   "path": "img/potty/shiba/pee/29.png",
+   "size": 27592,
+   "sha256": "21cda3f86dd7cea705ee0e11502ef5c2c6d0c14bda542872dd9b4f79fed3292d"
+  },
+  {
+   "path": "img/potty/shiba/pee/30.png",
+   "size": 27503,
+   "sha256": "94eed4fc166af596abea503790e9e79434f1860c39f1cdf09a433b0a41a1aa16"
+  },
+  {
+   "path": "img/potty/shiba/pee/31.png",
+   "size": 27432,
+   "sha256": "14e9a8fcddac4032f196c5b701086f0bcb9e63de88c64a36bb53b0b61afed486"
+  },
+  {
+   "path": "img/potty/shiba/poop/00.png",
+   "size": 27099,
+   "sha256": "7321c6a03724b57b7c5993364f562dcdd93bfacbab527ef22d4bf6fee9a685d2"
+  },
+  {
+   "path": "img/potty/shiba/poop/01.png",
+   "size": 27118,
+   "sha256": "c334ae9de5657d81c450c10c71c5c1c0ecfc67502e5b460f58ae25275cea7310"
+  },
+  {
+   "path": "img/potty/shiba/poop/02.png",
+   "size": 27234,
+   "sha256": "586c472f323f13c9c5edc3c3092ec16ccc2d0b3a64fbd10e227cfabd3d923a9d"
+  },
+  {
+   "path": "img/potty/shiba/poop/03.png",
+   "size": 27175,
+   "sha256": "42b6ff1810bea89b9783ee4bf5c16bba0fbf64b32f79b8814d42669be0b1ea7b"
+  },
+  {
+   "path": "img/potty/shiba/poop/04.png",
+   "size": 26931,
+   "sha256": "71ed707449d0a23ad84882b671f82c57fd46e2ec8a4b5089a7ca99e677dfb897"
+  },
+  {
+   "path": "img/potty/shiba/poop/05.png",
+   "size": 26992,
+   "sha256": "c4a28e59c4f4afd6a55ac1cb273c7818aad4f7b5d0c9e52eb99fe9fd4ed614d8"
+  },
+  {
+   "path": "img/potty/shiba/poop/06.png",
+   "size": 25849,
+   "sha256": "1f625dae7889d7f6fd72f1120523cd355be8085beebb7c18810dd17a6469e495"
+  },
+  {
+   "path": "img/potty/shiba/poop/07.png",
+   "size": 25769,
+   "sha256": "8469cce9a1178345e6d55aec3fdaec976b20ff2645e151e93d09d8284d86e0ea"
+  },
+  {
+   "path": "img/potty/shiba/poop/08.png",
+   "size": 25743,
+   "sha256": "338da5752b1f63919d3b372efe61d1e90450bc4de5793fad99e6b76970c51595"
+  },
+  {
+   "path": "img/potty/shiba/poop/09.png",
+   "size": 25695,
+   "sha256": "bf0e2e9db724b6a3f7af850a96cc7a828fdac4228cb998d2332e60162d645616"
+  },
+  {
+   "path": "img/potty/shiba/poop/10.png",
+   "size": 25920,
+   "sha256": "127e2f4e5792a01ae70d2d56d9f2833191b2449abfafd73d47e80962c7a40dc4"
+  },
+  {
+   "path": "img/potty/shiba/poop/11.png",
+   "size": 26053,
+   "sha256": "c59c48ac5c20eb965d009597f441e9f86d8bbc573b6ab427a9de427b9e0cb87f"
+  },
+  {
+   "path": "img/potty/shiba/poop/12.png",
+   "size": 26084,
+   "sha256": "944d606e0aa48f44e35dc1cafeedfe8222213b384fb0cc4247d5884c0bea4d05"
+  },
+  {
+   "path": "img/potty/shiba/poop/13.png",
+   "size": 26075,
+   "sha256": "2dc544cf501260f807401368cad04bd8c5e95f0aac23943c6aecb85fd0075913"
+  },
+  {
+   "path": "img/potty/shiba/poop/14.png",
+   "size": 26000,
+   "sha256": "06aa64dcc0fd56737c15a73af09726f6aebac86bb7fea2c339e8106a3751fe4f"
+  },
+  {
+   "path": "img/potty/shiba/poop/15.png",
+   "size": 25917,
+   "sha256": "0df4994d02f8339c7900ab799f5c20a78242a8ec79ea1be2f932acdd1d493627"
+  },
+  {
+   "path": "img/potty/shiba/poop/16.png",
+   "size": 26034,
+   "sha256": "dea56869b0546c3a4c5a2cacacf6b47de12dd9577296116ddf1f52f648e38837"
+  },
+  {
+   "path": "img/potty/shiba/poop/17.png",
+   "size": 25813,
+   "sha256": "bb2464bc0b244d03cd700bce8bf90ebd46a97db144f3e617ad725edef0aba35a"
+  },
+  {
+   "path": "img/potty/shiba/poop/18.png",
+   "size": 26734,
+   "sha256": "be85f9c605f60bcb2fad87a0e3f0788d9e8e55ac7079249df04e4851cc825764"
+  },
+  {
+   "path": "img/potty/shiba/poop/19.png",
+   "size": 26764,
+   "sha256": "2ee35b80cc4f744d95bfd5c5947e2e21f9a859b09279b2cce0c0af8021f30c31"
+  },
+  {
+   "path": "img/potty/shiba/poop/20.png",
+   "size": 26573,
+   "sha256": "49392e7cbb4eb39d833ccbf241cd7e2a6bd867fdd1398b71499df0a6ca894c9e"
+  },
+  {
+   "path": "img/potty/shiba/poop/21.png",
+   "size": 26654,
+   "sha256": "18cb5e95b0ce5dcb12692e7193de6c3fd85b62a39d982ad82c63dc2e6284f8ba"
+  },
+  {
+   "path": "img/potty/shiba/poop/22.png",
+   "size": 26488,
+   "sha256": "ab6cdb539229a1d6a521ad463c048e1254e2f0741d76dcd321cedfb4fe7e428d"
+  },
+  {
+   "path": "img/potty/shiba/poop/23.png",
+   "size": 26584,
+   "sha256": "def4575a217df84f3b3b480853883a2189e826db5f97e25fd6dd49477e757779"
+  },
+  {
+   "path": "img/potty/shiba/poop/24.png",
+   "size": 26809,
+   "sha256": "26f4c09efc344ac790516caccdf1372024b5ef1da655b674ddd6ced3f37889fd"
+  },
+  {
+   "path": "img/potty/shiba/poop/25.png",
+   "size": 27147,
+   "sha256": "2686ff8da30f5ec827f6a7c047c890081ee5db4eb01620f7192c313331d0535a"
+  },
+  {
+   "path": "img/potty/shiba/poop/26.png",
+   "size": 27136,
+   "sha256": "c22ea1994a9822c9747cf3d01cb4f61a59d5c7754ecf9ac9fe8bd27b20d0f614"
+  },
+  {
+   "path": "img/potty/shiba/poop/27.png",
+   "size": 27133,
+   "sha256": "e7e9d2b997b53dfdabfbacdfcfe09b352557e0ee984e54c59ee8e41937893dce"
+  },
+  {
+   "path": "img/potty/shiba/poop/28.png",
+   "size": 27437,
+   "sha256": "91e39c0daff723a0533d79f022249b18453decaf6bae6ed8a9359a22caf142a7"
+  },
+  {
+   "path": "img/potty/shiba/poop/29.png",
+   "size": 27380,
+   "sha256": "0576fdb7cd61e67a34ad0abda8dce121d9ed1035d1dc7a822b3635d17d10f385"
+  },
+  {
+   "path": "img/potty/shiba/poop/30.png",
+   "size": 27503,
+   "sha256": "94eed4fc166af596abea503790e9e79434f1860c39f1cdf09a433b0a41a1aa16"
+  },
+  {
+   "path": "img/potty/shiba/poop/31.png",
+   "size": 27432,
+   "sha256": "14e9a8fcddac4032f196c5b701086f0bcb9e63de88c64a36bb53b0b61afed486"
   },
   {
    "path": "img/shiba_run/left/00.png",
@@ -659,13 +1634,13 @@
   },
   {
    "path": "pet.css",
-   "size": 15642,
-   "sha256": "2f4d75e9f1f43d78895533f6d6f8f2d00f972fa25d5b83fb872e050242b64ba5"
+   "size": 15984,
+   "sha256": "0d89ab33e3a71affe3453dd6aff85af0b655984b95f278abd3ac9f60a64a0d56"
   },
   {
    "path": "pet.js",
-   "size": 59073,
-   "sha256": "03f131e6b247ebf86ed6cb1284fea8a2e5e46bb33eada9bc405ae633a44844ec"
+   "size": 61934,
+   "sha256": "842dd2bb13362826b8bcce14ca820b4d4c6aefe79f76d21e126fec6bd781fbd3"
   },
   {
    "path": "vendor/supabase-LICENSE.txt",

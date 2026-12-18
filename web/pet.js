@@ -21,6 +21,25 @@ const LEGS = {"white_left": {"x": 32, "y": 195, "w": 65, "h": 45}, "white_right"
 // The frame advances with real horizontal movement: phase += |dx|·360/(10.8·W)  → one frame per 0.03 W.
 // Running (only while chasing the ball) uses 16 four-leg frames, feet at (0.5, 326/360), one frame per W/24.
 const RUN = { frames: 16, ay: 326 / 360 };
+const POTTY = { frames: 32, fps: 12, ay: 326 / 360, spawnAt: 13, pet: { bell: 'golden', white: 'shiba' } };
+// port of Potty/potty.mjs: one instance per potty break; diarrhea look only for poop
+function startPotty({ pet, action, diarrhea = false, left = false }) {
+  const mode = action === 'poop' && diarrhea ? 'diarrhea' : action;
+  let seconds = 0, spawned = false, ended = false;
+  return {
+    mode, left,
+    cancel() { ended = true; },
+    update(dt) {
+      if (ended) return { done: true, spawn: null };
+      seconds += Math.max(0, dt || 0);
+      const n = Math.min(POTTY.frames - 1, Math.floor(seconds * POTTY.fps + 1e-8));
+      let spawn = null;
+      if (n >= POTTY.spawnAt && !spawned) { spawned = true; spawn = { kind: mode, dx: (left ? 1 : -1) * 99 / 288, dy: 0, width: 65 / 288 }; }
+      ended = seconds + 1e-8 >= POTTY.frames / POTTY.fps;
+      return { src: `potty/${pet}/${mode}/${String(n).padStart(2, '0')}`, frame: n, mode, left, spawn, done: ended };
+    },
+  };
+}
 const GW = { frames: 12, W: Math.round(H * 720 / (672 - 46)), ax: 0.5, ay: 336 / 360 };
 const WALKS = {                     // dog id → frame folder, and where the mouth is on the 720² right-facing canvas
   bell:  { dir: 'golden_walk', run: 'golden_run', mouth: [540, 215], phase0: 0, run0: 0 },   // lolo
@@ -114,6 +133,7 @@ const base = (window.PET_IMG_BASE || 'img/');
 function loadImg(k) { if (!IMGS[k]) { const i = new Image(); i.src = (window.PET_IMGS && window.PET_IMGS[k]) || base + k + '.png'; IMGS[k] = i; } }
 function loadDog(d) { for (const v of views) { loadImg(d + '_' + v); if (v === 'left' || v === 'right') { loadImg(d + '_' + v + '_body'); loadImg(d + '_' + v + '_leg'); } } }
 loadDog('white'); loadDog('bell');
+setTimeout(() => { for (const pet of ['golden', 'shiba']) for (const m of ['pee', 'poop', 'diarrhea']) for (let i = 0; i < POTTY.frames; i++) loadImg(`potty/${pet}/${m}/${String(i).padStart(2, '0')}`); }, 4000);   // after the walk frames
 for (const wk of Object.values(WALKS)) for (const dir of ['right', 'left']) {
   for (let i = 0; i < GW.frames; i++) loadImg(`${wk.dir}/${dir}/${String(i).padStart(2, '0')}`);
   for (let i = 0; i < RUN.frames; i++) loadImg(`${wk.run}/${dir}/${String(i).padStart(2, '0')}`);
@@ -123,7 +143,12 @@ for (const wk of Object.values(WALKS)) for (const dir of ['right', 'left']) {
 const P = { vx: 0, settle: 0, walk: { bell: { phase: 0, total: 0 }, white: { phase: 4, total: 0 } }, run: { bell: { phase: 0, total: 0 }, white: { phase: 5, total: 0 } }, x: W * 0.5, y: 0, vy: 0, facing: 1, mode: 'idle', t: 0, dur: 2, lastTouch: S.clock || 0, clock: S.clock || 0,
   rub: 0, rubT: 0, zone: '', phase: 0, swing: 0, goal: null, carry: false, nextChat: (S.clock || 0) + 6, stepped: new Set() };
 for (const k of ['phase', 'total']) Object.defineProperty(P, 'w' + k, { get: () => P.walk[S.dog][k], set: v => { P.walk[S.dog][k] = v; } });
-const setMode = (m, dur) => { if (m !== 'go') { P.vx = 0; P.settle = 0; } P.mode = m; P.t = 0; P.dur = dur || 0; };
+const setMode = (m, dur) => { if (P.potty && m !== P.mode) { P.potty.cancel(); P.potty = null; P.pottyFrame = null; } if (m !== 'go') { P.vx = 0; P.settle = 0; } P.mode = m; P.t = 0; P.dur = dur || 0; };
+function beginPotty(action) {
+  setMode(action, 99);
+  P.potty = startPotty({ pet: POTTY.pet[S.dog] || 'golden', action, diarrhea: action === 'poop' && !!P.loose, left: P.facing < 0 });
+  P.pottyFrame = P.potty.update(0);
+}
 const touched = () => { P.lastTouch = P.clock; };
 // walk somewhere, then do something
 function go(x, speedMul, then) { P.goal = { x: clamp(x, 40, W - 40), mul: speedMul || 1, then }; setMode('go'); }
@@ -175,12 +200,14 @@ const hearts = (n) => { for (let i = 0; i < n; i++) setTimeout(() => fx('heart',
 
 /* ---------- items: poop / puddles ---------- */
 const itemEls = new Map();
+// icon width = spawn.width × the full frame width
+const pottyIcon = p => `<img class="potty-icon" src="${base}potty/${p.k}.png" style="width:${Math.round((p.sw || 65 / 288) * GW.W)}px" draggable="false">`;
 function renderItems() {
   const live = new Set();
   for (const p of S.poops) {
     const id = 'p' + p.id; live.add(id);
     if (!itemEls.has(id)) {
-      const e = $('div', 'item poop hit' + (p.loose ? ' loose' : ''), stage); e.innerHTML = (p.loose ? SVG.poopLoose : SVG.poop) + SVG.stink; e.title = '點我清掉';
+      const e = $('div', 'item poop hit' + (p.loose ? ' loose' : '') + (p.k ? ' potty' : ''), stage); e.innerHTML = (p.k ? pottyIcon(p) : (p.loose ? SVG.poopLoose : SVG.poop)) + SVG.stink; e.title = '點我清掉';
       e.addEventListener('pointerdown', ev => { ev.stopPropagation(); clean('poops', p.id, e); });
       itemEls.set(id, e);
     }
@@ -189,7 +216,7 @@ function renderItems() {
   for (const p of S.puddles) {
     const id = 'w' + p.id; live.add(id);
     if (!itemEls.has(id)) {
-      const e = $('div', 'item puddle hit', stage); e.innerHTML = SVG.puddle; e.title = '點我擦乾';
+      const e = $('div', 'item puddle hit' + (p.k ? ' potty' : ''), stage); e.innerHTML = p.k ? pottyIcon(p) : SVG.puddle; e.title = '點我擦乾';
       e.addEventListener('pointerdown', ev => { ev.stopPropagation(); clean('puddles', p.id, e); });
       stage.insertBefore(e, stage.firstChild);
       itemEls.set(id, e);
@@ -496,13 +523,13 @@ function digest(dt) {
   const due = S.gut.findIndex(g => g.at <= P.clock);
   if (due >= 0) {
     const g = S.gut.splice(due, 1)[0];
-    if (g.kind !== 'poop') return setMode('pee', 2.0);
+    if (g.kind !== 'poop') return beginPotty('pee');
     P.loose = Math.random() < 0.25;
     if (P.loose) say(pick(['肚子痛痛…', '咕嚕咕嚕…不妙！', '要拉肚子了…']), 2.2);
-    return setMode('poop', P.loose ? 3.0 : 2.4);
+    return beginPotty('poop');
   }
   if (!S.nextPee || S.nextPee - P.clock > T.randomPee[1]) S.nextPee = P.clock + rand(...T.randomPee);
-  if (P.clock > S.nextPee) { S.nextPee = P.clock + rand(...T.randomPee); setMode('pee', 2.0); }
+  if (P.clock > S.nextPee) { S.nextPee = P.clock + rand(...T.randomPee); beginPotty('pee'); }
 }
 const FREE = ['idle', 'happy', 'butt', 'sulk', 'wake', 'yawn', 'sneeze', 'spin', 'scratch', 'sniff', 'nuzzle', 'land', 'dizzy'];
 
@@ -629,16 +656,24 @@ function step(dt) {
         hearts(2); setMode('happy', 1.0); say(pick(['好好吃！', '吃飽飽～']), 1.8); save();
       }
       break;
-    case 'poop':
-      if (P.t > P.dur) {
-        S.poops.push({ id: S.uid++, x: clamp(P.x + rand(-10, 10), 30, W - 30), loose: !!P.loose }); P.stepped.add(S.uid - 1);
-        if (P.loose) { S.mood = clamp(S.mood - 6, 0, 100); P.loose = false; save(); say('拉肚子了…好虛', 2.2); setMode('dizzy', 1.2); }
+    case 'poop': case 'pee': {
+      if (!P.potty) { setMode('idle', 1); break; }
+      const f = P.potty.update(dt); if (f.src) P.pottyFrame = f;
+      if (f.spawn) {                         // spawn first, then done — so a dropped frame still leaves the mess
+        const x = clamp(P.x + f.spawn.dx * GW.W, 20, W - 20), sw = f.spawn.width;
+        if (P.mode === 'poop') S.poops.push({ id: S.uid++, x, loose: f.spawn.kind === 'diarrhea', k: f.spawn.kind, sw });
+        else S.puddles.push({ id: S.uid++, x, k: 'pee', sw });
+        P.stepped.add(S.uid - 1); save();
+      }
+      if (f.done) {
+        const wasPoop = P.mode === 'poop', loose = P.potty.mode === 'diarrhea';
+        P.potty = null; P.pottyFrame = null;
+        if (!wasPoop) setMode('idle', 1.5);
+        else if (loose) { S.mood = clamp(S.mood - 6, 0, 100); P.loose = false; save(); say('拉肚子了…好虛', 2.2); setMode('dizzy', 1.2); }
         else { save(); setMode('happy', 0.8); }
       }
       break;
-    case 'pee':
-      if (P.t > P.dur) { S.puddles.push({ id: S.uid++, x: clamp(P.x - P.facing * 20, 40, W - 40) }); P.stepped.add(S.uid - 1); save(); setMode('idle', 1.5); }
-      break;
+    }
     case 'sleep':
       if (Math.random() < dt * 0.9) fx('z', P.x + 22, GROUND - H * 0.9);
       if (P.t > P.dur) setMode('wake', 1.0);
@@ -736,10 +771,17 @@ function render() {
     if (P.mode === 'climb') { if (P.cs === 'pull') back = fwd * (25 + Math.sin(P.clock * 24) * 15); else if (P.cs === 'hop') back = fwd * 30; }
     legBack.style.transform = `translateX(${-fwd * 9 * K}px) translateY(${-Math.max(0, -Math.sin(phase)) * 2 * P.swing}px) rotate(${back}deg)`;
   }
-  const rn = running(), lw = spriteWalking() || rn;
+  const rn = running(), pf = P.pottyFrame, lw = spriteWalking() || rn || !!pf;
   walkImg.style.display = lw ? 'block' : 'none';
   img.style.visibility = lw ? 'hidden' : 'visible';
-  if (lw) {
+  walkImg.style.transform = pf && pf.left ? 'scaleX(-1)' : '';
+  if (pf) {
+    legFront.style.display = legBack.style.display = 'none'; lastView = '';
+    const im = IMGS[pf.src], src = im ? im.src : base + pf.src + '.png';
+    if (walkImg.dataset.src !== src) { walkImg.src = src; walkImg.dataset.src = src; walkImg.dataset.frame = pf.frame; walkImg.dataset.dir = pf.left ? 'left' : 'right'; walkImg.dataset.kind = pf.mode; }
+    walkImg.style.left = (w * GW.ax - GW.W * GW.ax) + 'px';
+    walkImg.style.top = (H - GW.W * POTTY.ay) + 'px';
+  } else if (lw) {
     legFront.style.display = legBack.style.display = 'none'; lastView = '';
     const dir = P.vx > 0 ? 'right' : 'left';
     const i = rn ? Math.floor(P.run[S.dog].phase + 1e-9) % RUN.frames : Math.floor(P.wphase + 1e-9) % GW.frames;
@@ -772,8 +814,8 @@ function render() {
     case 'butt': rot = Math.sin(P.t * 10) * 6; break;
     case 'sulk': rot = Math.sin(P.t * 4) * 2; sy = 0.96; break;
     case 'eat': sy = 1 - Math.abs(Math.sin(t * 12)) * 0.07; ty = 3; break;
-    case 'poop': sy = 0.86 + Math.sin(t * (P.loose ? 55 : 30)) * (P.loose ? 0.03 : 0.015); sx = 1.08; if (P.loose) rot = Math.sin(t * 40) * 2.5; break;
-    case 'pee': rot = -P.facing * 4; break;
+    case 'poop': if (pf) break; sy = 0.86 + Math.sin(t * (P.loose ? 55 : 30)) * (P.loose ? 0.03 : 0.015); sx = 1.08; if (P.loose) rot = Math.sin(t * 40) * 2.5; break;
+    case 'pee': if (!pf) rot = -P.facing * 4; break;
     case 'yawn': { const k = Math.sin(Math.min(1, P.t / P.dur) * Math.PI); sy = 1 + k * 0.08; sx = 1 - k * 0.03; break; }
     case 'sneeze': { if (P.t < 0.55) { rot = -6 * (P.t / 0.55); sy = 1.04; } else { const k = Math.max(0, 1 - (P.t - 0.55) * 4); rot = 10 * k; sy = 1 - 0.08 * k; } break; }
     case 'spin': ty = -Math.abs(Math.sin(t * 14)) * 3; tx = Math.sin(P.t * 5) * 14; break;
@@ -894,7 +936,7 @@ if (bridge && bridge.onUpdateReady) bridge.onUpdateReady(() => {
 const listeners = [];
 function emit() { for (const l of listeners) l(S, P); }
 setInterval(emit, 400);
-window.__pet = {
+window.__pet = { beginPotty, POTTY,
   S, P, T, DOGS, GW, RUN, WALKS, go, step, render, actions, feed, cleanAll, clickPet, throwBall, startBath, endBath, setMode, say,
   get B() { return B; }, get ball() { return ball; },
   setHat(v, untilMs) { S.hat = !!v; S.hatUntil = v ? (untilMs || Date.now() + 3600e3) : 0; save(); },   // the loser of an online game
