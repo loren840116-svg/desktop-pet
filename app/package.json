@@ -1,0 +1,16 @@
+{
+  "name": "desktop-pet",
+  "productName": "DesktopPet",
+  "version": "1.0.0",
+  "description": "桌面寵物 coco & lolo",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.4.4",
+    "electron": "^33.4.11",
+    "resedit": "^2.0.3"
+  },
+  "repository": "https://github.com/loren840116-svg/desktop-pet"
+}

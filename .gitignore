@@ -1,0 +1,5 @@
+node_modules/
+app/out/
+app/web/
+dist/
+.DS_Store

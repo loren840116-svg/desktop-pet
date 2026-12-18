@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桌面寵物試玩</title>
+<meta name="claude:search" content="A playable desktop-pet demo with two original line-art puppies, a white dog with a pink bow and a golden dog with a red bell collar. Pet, click, drag, feed bones, clean up poop and pee, and watch mood and fullness bars. A virtual pet toy similar to Shimeji or Tamagotchi.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="pet.css">
+</head>
+<body>
+<script src="pet.js"></script>
+<script>
+// Web demo toolbar (the desktop app uses the right-click menu instead)
+(() => {
+  if (window.petBridge) return;
+  const pet = window.__pet;
+  const bar = document.createElement('div'); bar.id = 'bar';
+  bar.innerHTML = `<h1>🐶 桌面寵物試玩</h1><div class="btns"></div>
+    <div class="meters">
+      <div class="meter">❤️ 心情 <div class="track"><div class="fill" id="m-mood" style="background:#ff8fa3"></div></div></div>
+      <div class="meter">🥫 飽足 <div class="track"><div class="fill" id="m-full" style="background:#f6c25b"></div></div></div>
+      <div class="meter">🛁 乾淨 <div class="track"><div class="fill" id="m-clean" style="background:#8fd0ff"></div></div></div>
+      <div class="meter" id="m-poop">💩 0</div>
+    </div>`;
+  document.body.appendChild(bar);
+  const g = document.createElement('div'); g.id = 'ground'; document.body.insertBefore(g, document.body.firstChild);
+  const hint = document.createElement('div'); hint.id = 'hint';
+  hint.textContent = '點狗狗＝開心・在頭／下巴／肚子來回滑＝摸摸・按住拖曳＝抱起來・球可以拖曳丟出去・點便便＝清掉';
+  document.body.appendChild(hint);
+  const btns = bar.querySelector('.btns');
+  function draw() {
+    btns.innerHTML = '';
+    for (const it of pet.actions()) {
+      if (!it) continue;
+      const b = document.createElement('button'); b.textContent = it[0];
+      if (it[0].startsWith('✅')) b.classList.add('on');
+      b.onclick = () => { it[1](); draw(); };
+      btns.appendChild(b);
+    }
+    const r = document.createElement('button'); r.textContent = '↺ 重新開始';
+    r.onclick = () => pet.reset(); btns.appendChild(r);
+  }
+  draw();
+  pet.onChange(S => {
+    document.getElementById('m-mood').style.width = S.mood + '%';
+    document.getElementById('m-full').style.width = S.full + '%';
+    document.getElementById('m-clean').style.width = (100 - S.dirt) + '%';
+    document.getElementById('m-poop').textContent = '💩 ' + S.poops.length + '　💦 ' + S.puddles.length;
+  });
+})();
+</script>
+</body>
+</html>
