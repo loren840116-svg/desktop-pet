@@ -143,7 +143,7 @@ const GAMES = {
   rps:  { title: '✊ 猜拳 PK（三戰兩勝）', invite: 'rps_invite', accept: 'rps_accept', cancel: 'rps_cancel', ask: '想跟你猜拳！輸的戴大便帽 💩',
           moves: ['rock', 'paper', 'scissors'], icon: { rock: '✊', paper: '✋', scissors: '✌️' }, name: { rock: '石頭', paper: '布', scissors: '剪刀' } },
   kelp: { title: '🌊 海帶拳（被纏住就輸）', invite: 'kelp_invite', accept: 'kelp_accept', cancel: 'kelp_cancel', ask: '想跟你玩海帶拳！輸的戴大便帽 💩',
-          moves: ['up', 'down', 'left', 'right'], icon: { up: '⬆️', down: '⬇️', left: '⬅️', right: '➡️' }, name: { up: '上', down: '下', left: '左', right: '右' } },
+          moves: ['up', 'down', 'side'], icon: { up: '⬆️', down: '⬇️', side: '↔️' }, name: { up: '上', down: '下', side: '左右' } },
 };
 const KIND_GAME = { rps_invite: 'rps', rps_accept: 'rps', rps_cancel: 'rps', kelp_invite: 'kelp', kelp_accept: 'kelp', kelp_cancel: 'kelp' };
 const QUIZ = [
@@ -308,16 +308,23 @@ function closeModal() { if (modal) { modal.remove(); modal = null; } }
 async function goVisit() {
   if (S.away || !net.partner) return;
   if (!pet.leaveHome()) return renderPanel('狗狗現在走不開（洗澡中？）');
-  S.visitCount = { poop: 0, pee: 0 }; pet.save();
-  try { await net.status({ visiting: true }); await net.send('visit_start', { hat: !!S.hat }); }
+  S.visitCount = { poop: net.partner.guest_poops || 0, pee: net.partner.guest_pees || 0 }; pet.save();
+  try { await net.status({ visiting: true, hat_until: S.hat && S.hatUntil ? new Date(S.hatUntil).toISOString() : null }); await net.send('visit_start', { hat: !!S.hat, hatUntil: S.hat && S.hatUntil ? new Date(S.hatUntil).toISOString() : null }); }
   catch (err) { S.away = false; pet.comeHome(); throw err; }
-  closePanel(); showVisitBar();
+  renderPanel(); showVisitBar();
 }
 async function goHome() {
   if (!S.away && pet.P.mode !== 'away' && pet.P.mode !== 'leave') return;
   pet.comeHome(); hideVisitBar(); renderPanel();
   await net.status({ visiting: false }).catch(() => {});   // flag first, so their next refresh agrees
   net.send('visit_end').catch(() => {});
+}
+let lastGuestSend = 0;
+function syncVisitCount() {   // their desktop reports how many of your messes are still there
+  if (!S.away || !net.partner || Date.now() - lastGuestSend < 10e3) return;
+  const c = { poop: Math.min(GUEST_MAX, net.partner.guest_poops || 0), pee: Math.min(GUEST_MAX, net.partner.guest_pees || 0) };
+  const old = S.visitCount || {};
+  if (old.poop !== c.poop || old.pee !== c.pee) { S.visitCount = c; pet.save(); renderVisitBar(); }
 }
 function showVisitBar() {
   if (visitBar) visitBar.remove();
@@ -331,7 +338,7 @@ function renderVisitBar(msg) {
   visitBar.innerHTML = `<div class="nv-title drag-handle">🐾 在${esc(pn())}家玩</div>
     <div class="nv-row"><button data-v="poop" ${c.poop >= GUEST_MAX ? 'disabled' : ''}>💩 大便 <small>${c.poop}/${GUEST_MAX}</small></button>
     <button data-v="pee" ${c.pee >= GUEST_MAX ? 'disabled' : ''}>💦 尿尿 <small>${c.pee}/${GUEST_MAX}</small></button>
-    <button data-v="home" class="nm-main">🏡 回家</button></div><div class="nv-msg">${esc(msg || '')}</div>`;
+    <button data-v="home" class="nm-main">🏡 回家</button></div><div class="nv-msg">${esc(msg || (c.poop >= GUEST_MAX || c.pee >= GUEST_MAX ? `${pn()}家已經滿了，等${pn()}清掉才能再拉` : ''))}</div>`;
   visitBar.onclick = async (e) => {
     const b = e.target.closest('[data-v]'); if (!b || b.disabled) return;
     const v = b.dataset.v;
@@ -339,7 +346,7 @@ function renderVisitBar(msg) {
     const c2 = S.visitCount = S.visitCount || { poop: 0, pee: 0 };
     if (c2[v] >= GUEST_MAX) return;
     b.disabled = true;
-    try { await net.send(v === 'poop' ? 'guest_poop' : 'guest_pee'); c2[v]++; pet.save(); renderVisitBar(v === 'poop' ? `噗～在${pn()}家拉了一坨 😈` : `在${pn()}家尿了一灘 😈`); }
+    try { await net.send(v === 'poop' ? 'guest_poop' : 'guest_pee'); c2[v]++; lastGuestSend = Date.now(); pet.save(); renderVisitBar(v === 'poop' ? `噗～在${pn()}家拉了一坨 😈` : `在${pn()}家尿了一灘 😈`); }
     catch (err) { renderVisitBar(errText(err)); }
   };
 }
@@ -394,9 +401,9 @@ function guestStep(g, dt) {
     const goal = g.stage === 'out' ? (g.dir > 0 ? -W * 1.2 : pet.W + W * 1.2) : g.target;
     const d = goal - g.x;
     if (g.stage === 'stroll') {   // short upright walk while hanging out
-      const step = Math.sign(d) * Math.min(Math.abs(d), W * 0.36 * dt);
-      g.x += step; g.walk = (g.walk + Math.abs(step) * 360 / (10.8 * W)) % 12; g.face = step >= 0 ? 1 : -1;
-      if (Math.abs(d) < 0.5) { g.stage = 'stay'; g.t = 0; }
+      const step = Math.sign(d) * Math.min(Math.abs(d), W * 0.6 * dt);
+      g.x += step; g.walk = (g.walk + Math.abs(step) * 360 / (10.8 * W)) % 12; if (step) g.face = step > 0 ? 1 : -1;
+      if (Math.abs(d) < 0.5) { if (g.wantFace) { g.face = g.wantFace; g.wantFace = 0; } g.stage = 'stay'; g.t = 0; }
       return;
     }
     const A = W * 3, vmax = W * 1.2;
@@ -435,8 +442,12 @@ function guestDraw(g) {
   else { setPose(g, 'stand', pet.DOGS_IMG(g.dog, 'front'), false); lift = g.bounceT > 0 ? Math.abs(Math.sin(g.bounceT * 12)) * 8 : Math.abs(Math.sin(g.t * 2.4)) * 1.5; }
   g.el.style.transform = `translate(${g.x}px, ${pet.ground - lift}px)`;
   const standing = g.pose.startsWith('stand');
-  g.hat.style.display = g.hatOn && standing ? 'block' : 'none';
-  g.hat.style.left = '0px'; g.hat.style.top = -H * 0.92 + 'px';
+  g.hat.style.display = g.hatOn ? 'block' : 'none';
+  if (g.hatOn) {
+    const hp = standing ? null : pet.headAt(g.img.getAttribute('src'), g.img.style.transform.includes('-1'));
+    if (hp) { g.hat.style.left = (hp[0] - 0.5) * W + 'px'; g.hat.style.top = parseFloat(g.img.style.top) + hp[1] * W + 'px'; }
+    else { const dd = pet.DOGS[g.dog] || {}; g.hat.style.left = '0px'; g.hat.style.top = -H + H * (dd.headTop || 0.1) + 'px'; }
+  }
   g.tag.style.top = -(standing ? H : W * 0.85) + 'px';
   if (g.carry.style.display !== 'none') {   // envelope held in the mouth while running
     const f = (g.face || g.dir) >= 0 ? 1 : -1;
@@ -448,15 +459,37 @@ function arrived(g) {
   if (o.letter) { g.say('有信喔！'); g.carry.style.display = 'none'; dropLetter(o.letter, g.x + (g.face || 1) * g.W * 0.45); }
   if (o.resident) { g.say('來你家玩了！', 2.6); pet.hearts(3); pet.say(`${dogName(g.dog)}來我家玩了！`, 2.5, 1); }
 }
+function freeSpot(g) {   // pick a free spot for the mess first, then where the dog must stand so it lands there
+  const W = g.W, back = W * 99 / 288, taken = [...S.poops, ...S.puddles].map(i => i.x);
+  const lo = W * 0.9, hi = pet.W - W * 0.9;
+  let best = null, bestScore = -Infinity;
+  for (let k = 0; k < 40; k++) {
+    const m = lo + Math.random() * (hi - lo);
+    const gap = taken.length ? Math.min(...taken.map(t => Math.abs(t - m))) : W * 3;
+    const score = Math.min(gap, W * 1.2) - Math.abs(m - g.x) * 0.08;   // roomy first, then not too far away
+    if (score > bestScore) { bestScore = score; best = m; }
+  }
+  let dir = Math.sign(best - g.x) || g.face || 1;            // walking that way, so the mess drops behind
+  let x = best + dir * back;
+  if (x < W * 0.6 || x > pet.W - W * 0.6) { dir = -dir; x = best + dir * back; }
+  g.wantFace = dir;
+  return Math.max(W * 0.6, Math.min(pet.W - W * 0.6, x));
+}
 function guestPotty(g, action) {
-  g.queue.push(() => {
+  g.queue.push(() => {   // 1) stroll to a free spot
     const items = action === 'poop' ? S.poops : S.puddles;
     if (items.filter(i => i.guest).length >= GUEST_MAX) { g.say('拉不出來了…'); return; }
+    g.target = freeSpot(g); g.stage = 'stroll'; g.t = 0;
+    g.queue.unshift(() => potty(g, action));
+  });
+  if (g.stage === 'stroll') { g.target = g.x; }
+}
+function potty(g, action) {   // 2) then go
+  {
     g.stage = 'potty'; g.lastMess = action; g.t = 0;
     g.potty = pet.startPotty({ pet: POTTY_PET[g.dog] || 'golden', action, diarrhea: false, left: (g.face || 1) < 0 });
     g.pottyFrame = g.potty.update(0);
-  });
-  if (g.stage === 'stroll') { g.target = g.x; }
+  }
 }
 function spawnGuestMess(g, sp) {
   const x = Math.max(20, Math.min(pet.W - 20, g.x + sp.dx * g.W)), list = g.lastMess === 'poop' ? S.poops : S.puddles;
@@ -474,7 +507,9 @@ function residentWanted() {
 let lastSeenOnline = 0;
 function reconcileResident(greet) {
   const want = residentWanted();
-  if (want && !resident) resident = makeGuest(net.partner.dog, { resident: true, hat: net.partner.hat_until && new Date(net.partner.hat_until).getTime() > Date.now() });
+  const hat = !!(net.partner && net.partner.hat_until && new Date(net.partner.hat_until).getTime() > Date.now());
+  if (resident) resident.hatOn = hat;
+  if (want && !resident) resident = makeGuest(net.partner.dog, { resident: true, hat });
   else if (!want && resident) { const g = resident; resident = null; g.say('掰掰～我回家了'); g.queue = []; g.stage = 'out'; g.vx = 0; g.dir = g.x < pet.W / 2 ? 1 : -1; }
 }
 
@@ -804,7 +839,7 @@ function onEvent(ev, live) {
       else dropLetter(l, pet.W * (0.25 + Math.random() * 0.5));
       break;
     }
-    case 'visit_start': from.visiting = true; lastSeenOnline = Date.now(); reconcileResident(); break;
+    case 'visit_start': from.visiting = true; lastSeenOnline = Date.now(); if (ev.payload && ev.payload.hatUntil) from.hat_until = ev.payload.hatUntil; reconcileResident(); break;
     case 'visit_end': from.visiting = false; reconcileResident(); break;
     case 'guest_poop': case 'guest_pee':
       if (!live) break;
@@ -829,11 +864,17 @@ function reportMissed() {
 /* =====================================================================
    Status sync & start-up
    ===================================================================== */
-let lastSync = 0;
+let lastSync = 0, lastGuestCounts = '';
+function guestCounts() { return { guest_poops: Math.min(GUEST_MAX, S.poops.filter(p => p.guest).length), guest_pees: Math.min(GUEST_MAX, S.puddles.filter(p => p.guest).length) }; }
+setInterval(() => {   // cleaning one up frees a slot for the visitor
+  if (!ready || !net.partner) return;
+  const c = guestCounts(), k = c.guest_poops + ':' + c.guest_pees;
+  if (k !== lastGuestCounts) { lastGuestCounts = k; net.status(c).catch(() => { lastGuestCounts = ''; }); }
+}, 2000);
 function syncStatus() {
   if (!ready) return;
   lastSync = Date.now();
-  net.status({ dog: S.dog, mood: Math.round(S.mood), dirt: Math.round(S.dirt), hat_until: S.hat && S.hatUntil ? new Date(S.hatUntil).toISOString() : null, visiting: !!S.away }).catch(() => {});
+  net.status({ dog: S.dog, mood: Math.round(S.mood), dirt: Math.round(S.dirt), hat_until: S.hat && S.hatUntil ? new Date(S.hatUntil).toISOString() : null, visiting: !!S.away, ...guestCounts() }).catch(() => {});
 }
 async function start() {
   if (!net) return;
@@ -842,7 +883,7 @@ async function start() {
     let hadPartner = false;
     net.onChange = () => {
       renderPanel(); if (!ready) return;
-      reconcileResident();
+      reconcileResident(); syncVisitCount();
       if (hadPartner && !net.partner && S.away) goHome();   // unpaired while visiting: come home
       hadPartner = !!net.partner;
     };

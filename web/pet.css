@@ -68,7 +68,7 @@ body.web { background: linear-gradient(160deg, #cfe6f5 0%, #f6e7f0 55%, #fdf1d8 
 #ground { position: fixed; left: 0; right: 0; bottom: 0; height: 26px; background: linear-gradient(#b8dc9a, #9ccb7d); border-top: 3px solid #2a1608; }
 
 /* --- v3: bath, dirt, ball, speech, tricks --- */
-.pet .mud { position: absolute; inset: 0; pointer-events: none; }
+.pet .grime { position: absolute; left: 0; top: 0; pointer-events: none; mix-blend-mode: multiply; transition: opacity .6s; }
 .pet .mud i { position: absolute; border-radius: 48% 52% 45% 55%; background: #8a5a2b; border: 1.5px solid #2a1608; opacity: 0; transform: translate(-50%, -50%); transition: opacity .6s; }
 .pet .foam, .pet .wet { position: absolute; inset: 0; pointer-events: none; }
 .pet .foam i { position: absolute; transform-origin: center; animation: wob 1.4s ease-in-out infinite; }

@@ -21,6 +21,14 @@ const LEGS = {"white_left": {"x": 32, "y": 195, "w": 65, "h": 45}, "white_right"
 // The frame advances with real horizontal movement: phase += |dx|·360/(10.8·W)  → one frame per 0.03 W.
 // Running (only while chasing the ball) uses 16 four-leg frames, feet at (0.5, 326/360), one frame per W/24.
 const RUN = { frames: 16, ay: 326 / 360 };
+// where the top of the head is on every hand-drawn frame (fraction of the frame), so the poop hat stays on
+const HEADS = {"golden_walk":{"right":[[0.5833,0.0708],[0.5833,0.0833],[0.5833,0.0792],[0.5875,0.0708],[0.5875,0.0625],[0.5833,0.0667],[0.5833,0.0708],[0.5833,0.0833],[0.5833,0.0792],[0.5833,0.0708],[0.5833,0.0625],[0.5833,0.0667]],"left":[[0.4125,0.0708],[0.4125,0.0833],[0.4125,0.0792],[0.4083,0.0708],[0.4083,0.0625],[0.4125,0.0667],[0.4125,0.0708],[0.4125,0.0833],[0.4125,0.0792],[0.4125,0.0708],[0.4125,0.0625],[0.4125,0.0667]]},"shiba_walk":{"right":[[0.5917,0.1083],[0.5875,0.1083],[0.5917,0.1042],[0.6042,0.1083],[0.6042,0.1083],[0.6,0.1083],[0.5917,0.1083],[0.5875,0.1083],[0.5917,0.1042],[0.6,0.1042],[0.6,0.1042],[0.5958,0.1083]],"left":[[0.4042,0.1083],[0.4083,0.1083],[0.4042,0.1042],[0.3917,0.1083],[0.3917,0.1083],[0.3958,0.1083],[0.4042,0.1083],[0.4083,0.1083],[0.4042,0.1042],[0.3958,0.1042],[0.3958,0.1042],[0.4,0.1083]]},"golden_run":{"right":[[0.6625,0.2708],[0.6625,0.2958],[0.6625,0.325],[0.6708,0.35],[0.675,0.3583],[0.6583,0.35],[0.6583,0.325],[0.65,0.3083],[0.65,0.3],[0.6542,0.3],[0.65,0.3125],[0.65,0.3208],[0.65,0.3167],[0.6417,0.3042],[0.6417,0.2833],[0.65,0.2708]],"left":[[0.3333,0.2708],[0.3333,0.2958],[0.3333,0.325],[0.325,0.35],[0.3208,0.3583],[0.3375,0.35],[0.3375,0.325],[0.3458,0.3083],[0.3458,0.3],[0.3417,0.3],[0.3458,0.3125],[0.3458,0.3208],[0.3458,0.3167],[0.3542,0.3042],[0.3542,0.2833],[0.3458,0.2708]]},"shiba_run":{"right":[[0.7042,0.2875],[0.7042,0.3042],[0.7,0.325],[0.6958,0.3417],[0.6917,0.3417],[0.6875,0.325],[0.6917,0.3083],[0.6875,0.2875],[0.6875,0.2792],[0.6917,0.2958],[0.6917,0.3125],[0.6958,0.3333],[0.7,0.3333],[0.7,0.3167],[0.7042,0.3],[0.7042,0.2875]],"left":[[0.2917,0.2875],[0.2917,0.3042],[0.2958,0.325],[0.3,0.3417],[0.3042,0.3417],[0.3083,0.325],[0.3042,0.3083],[0.3083,0.2875],[0.3083,0.2792],[0.3042,0.2958],[0.3042,0.3125],[0.3,0.3333],[0.2958,0.3333],[0.2958,0.3167],[0.2917,0.3],[0.2917,0.2875]]},"potty/golden/pee":{"right":[[0.6917,0.3],[0.6917,0.3],[0.6917,0.3042],[0.6917,0.3083],[0.6917,0.3125],[0.6917,0.3167],[0.6917,0.3208],[0.6917,0.325],[0.6917,0.325],[0.6917,0.3208],[0.6917,0.3208],[0.6917,0.3167],[0.6917,0.3167],[0.6917,0.3167],[0.6917,0.3208],[0.6917,0.3208],[0.6917,0.325],[0.6917,0.3292],[0.6917,0.3292],[0.6917,0.3333],[0.6917,0.3333],[0.6917,0.3333],[0.6917,0.3292],[0.6917,0.3292],[0.6917,0.3208],[0.6917,0.3125],[0.6917,0.3083],[0.6917,0.3],[0.6917,0.2958],[0.6917,0.2917],[0.6917,0.2917],[0.6917,0.2958]]},"potty/golden/poop":{"right":[[0.6917,0.3],[0.6917,0.3],[0.6917,0.3042],[0.6917,0.3042],[0.6917,0.3],[0.6917,0.2917],[0.6917,0.2792],[0.6917,0.2667],[0.6875,0.2583],[0.6917,0.2542],[0.6875,0.25],[0.6917,0.25],[0.6917,0.2458],[0.6917,0.25],[0.6875,0.25],[0.6917,0.2542],[0.6917,0.2542],[0.6875,0.2583],[0.6917,0.2625],[0.6875,0.2625],[0.6875,0.2667],[0.6875,0.2625],[0.6917,0.2625],[0.6917,0.2625],[0.6917,0.2625],[0.6917,0.2667],[0.6917,0.2708],[0.6917,0.2792],[0.6917,0.2833],[0.6917,0.2875],[0.6917,0.2917],[0.6917,0.2958]]},"potty/golden/diarrhea":{"right":[[0.6917,0.3],[0.6917,0.3],[0.6917,0.3042],[0.6917,0.3042],[0.6917,0.3042],[0.6917,0.3042],[0.6917,0.3],[0.6917,0.2958],[0.6917,0.2917],[0.6875,0.2875],[0.6958,0.2917],[0.6917,0.2833],[0.6833,0.275],[0.7,0.2917],[0.6917,0.2875],[0.6833,0.2792],[0.6958,0.2958],[0.6958,0.3],[0.6833,0.2875],[0.6917,0.3],[0.6958,0.3042],[0.6875,0.2958],[0.6917,0.2958],[0.6917,0.2958],[0.6917,0.2917],[0.6917,0.2917],[0.6917,0.2917],[0.6917,0.2875],[0.6917,0.2917],[0.6917,0.2917],[0.6917,0.2917],[0.6917,0.2958]]},"potty/shiba/pee":{"right":[[0.6792,0.3083],[0.6792,0.3083],[0.6792,0.3083],[0.675,0.3083],[0.675,0.3125],[0.675,0.3167],[0.675,0.325],[0.675,0.3292],[0.675,0.3292],[0.675,0.3292],[0.675,0.3292],[0.675,0.325],[0.675,0.325],[0.675,0.325],[0.675,0.3292],[0.675,0.3292],[0.675,0.3292],[0.675,0.3333],[0.675,0.3333],[0.675,0.3375],[0.6708,0.3375],[0.675,0.3375],[0.675,0.3333],[0.675,0.3333],[0.675,0.325],[0.675,0.3208],[0.675,0.3167],[0.6792,0.3125],[0.6792,0.3083],[0.6792,0.3083],[0.6792,0.3042],[0.6792,0.3083]]},"potty/shiba/poop":{"right":[[0.6792,0.3083],[0.6792,0.3083],[0.6792,0.3083],[0.6792,0.3083],[0.6792,0.3042],[0.6792,0.3],[0.6792,0.2958],[0.6875,0.2958],[0.6917,0.2875],[0.6917,0.2792],[0.6958,0.275],[0.6958,0.2708],[0.6917,0.2708],[0.6958,0.2708],[0.6958,0.275],[0.6917,0.2792],[0.6917,0.2833],[0.6917,0.2875],[0.6875,0.2917],[0.6875,0.2917],[0.6875,0.2917],[0.6875,0.2917],[0.6875,0.2917],[0.6917,0.2917],[0.6875,0.2917],[0.6833,0.2958],[0.6833,0.3],[0.6792,0.3],[0.6792,0.3],[0.6792,0.3042],[0.6792,0.3042],[0.6792,0.3083]]},"potty/shiba/diarrhea":{"right":[[0.6792,0.3083],[0.6792,0.3083],[0.6792,0.3083],[0.6792,0.3083],[0.675,0.3042],[0.675,0.3],[0.675,0.2958],[0.675,0.2792],[0.675,0.2667],[0.6708,0.2583],[0.6792,0.2667],[0.6792,0.2708],[0.6708,0.2625],[0.6833,0.2708],[0.6792,0.2667],[0.6667,0.2542],[0.6792,0.2667],[0.6792,0.2667],[0.6667,0.2542],[0.675,0.2625],[0.6625,0.25],[0.6708,0.2583],[0.675,0.2625],[0.675,0.2667],[0.675,0.275],[0.6792,0.2917],[0.6792,0.2917],[0.6792,0.2958],[0.6792,0.3],[0.6792,0.3042],[0.6792,0.3042],[0.6792,0.3083]]}};
+function headAt(src, mirrored) {
+  const m = /img\/(potty\/\w+\/\w+|\w+_(?:walk|run))\/(?:(left|right)\/)?(\d\d)\.png/.exec(src || '');
+  const t = m && HEADS[m[1]]; if (!t) return null;
+  const pt = (t[m[2] || 'right'] || t.right)[+m[3]]; if (!pt) return null;
+  return mirrored ? [1 - pt[0], pt[1]] : pt;
+}
 const POTTY = { frames: 32, fps: 12, ay: 326 / 360, spawnAt: 13, pet: { bell: 'golden', white: 'shiba' } };
 // port of Potty/potty.mjs: one instance per potty break; diarrhea look only for poop
 function startPotty({ pet, action, diarrhea = false, left = false }) {
@@ -118,9 +126,32 @@ const legFront = $('img', 'leg', bodyEl);
 const walkImg = $('img', 'walkframe', bodyEl);
 walkImg.style.width = walkImg.style.height = GW.W + 'px';
 const lids = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); lids.setAttribute('class', 'lids'); bodyEl.appendChild(lids);
-const mudEl = $('div', 'mud', bodyEl);
-const MUD = [[38, 58, 13], [62, 70, 10], [45, 82, 12], [66, 48, 8], [30, 74, 9]];   // % x, % y, size
-for (const [x, y, s] of MUD) { const m = $('i', null, mudEl); m.style.left = x + '%'; m.style.top = y + '%'; m.style.width = m.style.height = s + 'px'; }
+// dirt: mud painted only where the dog is drawn (canvas: mud pattern, then cut to the sprite's shape)
+const grimeEl = $('canvas', 'grime', bodyEl);
+const GRIME = (() => { let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  return Array.from({ length: 26 }, () => [rnd(), 0.25 + rnd() * 0.75, 0.03 + rnd() * 0.06, 0.45 + rnd() * 0.4]); })();
+let grimeKey = '';
+function paintGrime(srcImg, wpx, hpx) {
+  const key = srcImg.src + '|' + wpx + 'x' + hpx;
+  if (key === grimeKey || !srcImg.complete || !srcImg.naturalWidth) return;
+  grimeKey = key;
+  const c = grimeEl, dpr = Math.min(2, window.devicePixelRatio || 1);
+  c.width = Math.max(1, Math.round(wpx * dpr)); c.height = Math.max(1, Math.round(hpx * dpr));
+  const g = c.getContext('2d'), W2 = c.width, H2 = c.height;
+  g.clearRect(0, 0, W2, H2);
+  const grad = g.createLinearGradient(0, 0, 0, H2);   // dustier toward the paws
+  grad.addColorStop(0, 'rgba(160,115,70,0)'); grad.addColorStop(0.6, 'rgba(150,104,60,0.12)'); grad.addColorStop(1, 'rgba(115,72,35,0.5)');
+  g.fillStyle = grad; g.fillRect(0, 0, W2, H2);
+  for (const [x, y, rr, a] of GRIME) {   // mud splotches
+    const R = rr * Math.max(W2, H2);
+    const rg = g.createRadialGradient(x * W2, y * H2, 0, x * W2, y * H2, R);
+    rg.addColorStop(0, `rgba(112,70,30,${a})`); rg.addColorStop(0.6, `rgba(125,82,40,${a * 0.75})`); rg.addColorStop(1, 'rgba(120,80,40,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(x * W2, y * H2, R, 0, Math.PI * 2); g.fill();
+  }
+  g.globalCompositeOperation = 'destination-in';   // keep only the dog-shaped part
+  g.drawImage(srcImg, 0, 0, W2, H2);
+  g.globalCompositeOperation = 'source-over';
+}
 const foamEl = $('div', 'foam', bodyEl);
 const wetEl = $('div', 'wet', bodyEl);
 for (const [x, y] of [[30, 30], [62, 40], [44, 62], [70, 70], [25, 78]]) { const d = $('i', null, wetEl); d.innerHTML = SVG.drop; d.style.left = x + '%'; d.style.top = y + '%'; }
@@ -566,7 +597,7 @@ function updateCapture(e) {
 function pickIdle() {
   if (B) return setMode('flee', 99);                  // ran off mid-bath: wait to be carried back
   const sad = S.mood < 35, ignored = P.clock - P.lastTouch;
-  if (ignored > T.sleepAfter && Math.random() < 0.35) return window.PET_BED ? goToBed() : setMode('sleep', rand(25, 45));   // bed: demo only until approved
+  if (ignored > T.sleepAfter && Math.random() < 0.35) return goToBed();
   if (ignored > T.lonelyAfter && mouse.x >= 0 && Math.random() < 0.4)
     return go(mouse.x - 30, 1.2, () => { setMode('nuzzle', 2.6); say(pick(['陪我玩嘛～', '理我一下嘛']), 2.2); });
   const opts = [['walk', 38], ['idle', 18], ['butt', 6], ['yawn', 6], ['sneeze', 4], ['spin', sad ? 0 : 6], ['scratch', S.dirt > 50 ? 14 : 6], ['sniff', 8], ['peek', 3]];
@@ -999,14 +1030,27 @@ function render() {
   }
   // dirt: mud spots + flies
   const d = S.dirt;
-  [...mudEl.children].forEach((m, i) => { m.style.opacity = d > 20 + i * 15 ? String(clamp((d - 20 - i * 15) / 25, 0, 0.9)) : '0'; });
-  mudEl.style.display = view === 'back' || P.mode === 'belly' ? 'none' : 'block';
+  const grimeOn = d > 15 && P.mode !== 'belly';
+  grimeEl.style.display = grimeOn ? 'block' : 'none';
+  if (grimeOn) {
+    const onFrame = walkImg.style.display === 'block', src = onFrame ? walkImg : img;
+    const gw = onFrame ? GW.W : w, gh = onFrame ? GW.W : H;
+    paintGrime(src, Math.round(gw), Math.round(gh));
+    grimeEl.style.width = gw + 'px'; grimeEl.style.height = gh + 'px';
+    grimeEl.style.left = onFrame ? walkImg.style.left : '0px'; grimeEl.style.top = onFrame ? walkImg.style.top : '0px';
+    grimeEl.style.transform = onFrame ? walkImg.style.transform : '';
+    grimeEl.style.opacity = String(clamp((d - 15) / 80, 0, 1));
+  }
   fliesEl.style.display = d > 60 && !B ? 'block' : 'none';
   fliesEl.style.left = P.x + 'px'; fliesEl.style.top = (GROUND - H - P.y + 6) + 'px';
 
   // poop hat (v2 losers only)
   hatEl.style.display = S.hat && P.mode !== 'belly' ? 'block' : 'none';
-  if (S.hat) {
+  const frameHead = walkImg.style.display === 'block' ? headAt(walkImg.dataset.src, walkImg.style.transform.includes('-1')) : null;
+  if (S.hat && frameHead) {
+    hatEl.style.left = parseFloat(walkImg.style.left) + frameHead[0] * GW.W + 'px';
+    hatEl.style.top = parseFloat(walkImg.style.top) + frameHead[1] * GW.W + 'px';
+  } else if (S.hat) {
     const eyes = dog.eyes[view];
     const hx = view === 'front' ? (eyes[0][0] + eyes[1][0]) / 2 * K : view === 'left' ? w * 0.47 : view === 'right' ? w * 0.53 : w / 2;
     hatEl.style.left = hx + 'px'; hatEl.style.top = H * dog.headTop + 'px';
@@ -1081,7 +1125,7 @@ if (bridge && bridge.onUpdateReady) bridge.onUpdateReady(() => {
 const listeners = [];
 function emit() { for (const l of listeners) l(S, P); }
 setInterval(emit, 400);
-window.__pet = { get prints() { return prints; }, leaveHome, comeHome, startPotty, renderItems, save, goToBed, wakeUp, get bed() { return bed; }, beginPotty, POTTY,
+window.__pet = { headAt, get prints() { return prints; }, leaveHome, comeHome, startPotty, renderItems, save, goToBed, wakeUp, get bed() { return bed; }, beginPotty, POTTY,
   S, P, T, DOGS, GW, RUN, WALKS, go, step, render, actions, feed, cleanAll, clickPet, throwBall, startBath, endBath, setMode, say,
   get B() { return B; }, get ball() { return ball; },
   setHat(v, untilMs) { S.hat = !!v; S.hatUntil = v ? (untilMs || Date.now() + 3600e3) : 0; save(); },   // the loser of an online game
